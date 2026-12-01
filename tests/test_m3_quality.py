@@ -8,9 +8,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'src'))
-from m3.labelling import FIELDS, write_csv
-from m3.quality import evaluate, read_labels, validate
+sys.path.insert(0, str(ROOT))
+from modules.m3.labelling import FIELDS, write_csv
+from modules.m3.quality import evaluate, read_labels, validate
 
 
 class QualityTests(unittest.TestCase):
@@ -76,7 +76,7 @@ class QualityTests(unittest.TestCase):
             write_csv(tmp/'manual.csv',human)
             shared = ['--selection',str(tmp/'selection.csv'),'--bibtex',str(tmp/'bib.csv'),'--references',str(tmp/'refs.csv'),'--cache',str(tmp/'index.sqlite')]
             def run(script, extra):
-                return subprocess.run([sys.executable,str(ROOT/'src'/script), *shared,*extra],cwd=ROOT,capture_output=True,text=True)
+                return subprocess.run([sys.executable,str(ROOT/'modules'/script), *shared,*extra],cwd=ROOT,capture_output=True,text=True)
             result = run('label_auto.py',['--output',str(tmp/'auto.csv')])
             self.assertEqual(result.returncode,0,result.stderr)
             self.assertEqual(len(read_labels(tmp/'auto.csv')),500)
@@ -111,7 +111,7 @@ class QualityTests(unittest.TestCase):
 
     def test_manual_interaction_saves_pairs_without_finalize(self):
         from unittest.mock import patch
-        import label_tool
+        from modules import label_tool
         class FakeStore:
             def paper(self, kind, pid):
                 if kind == 'ref':

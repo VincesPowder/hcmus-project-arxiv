@@ -16,8 +16,8 @@ from unittest.mock import patch
 from pathlib import Path
 
 from helpers import DOC, make_paper
-from src.tools.run_m2_full import inventory, run_full
-from src.tools.export_verified_m2 import export
+from modules.tools.run_m2_full import inventory, run_full
+from modules.tools.export_verified_m2 import export
 
 READY = all(importlib.util.find_spec(m) for m in ("pandas", "pyarrow", "psutil", "matplotlib"))
 REPO = Path(__file__).resolve().parents[1]
@@ -25,7 +25,7 @@ REPO = Path(__file__).resolve().parents[1]
 
 class NotebookCommand(unittest.TestCase):
     def test_child_logs_and_nonzero_exit_are_visible_in_notebook(self):
-        notebook = json.loads((REPO / "src/milestone2.ipynb").read_text())
+        notebook = json.loads((REPO / "notebook/milestone2.ipynb").read_text())
         tree = ast.parse("".join(notebook["cells"][3]["source"]))
         definition = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "command")
         namespace = {"subprocess": subprocess}
@@ -78,7 +78,7 @@ class FullColabNotebook(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             inputs = self.fixture(root)
-            notebook = json.loads((REPO / "src/milestone2.ipynb").read_text(encoding="utf-8"))
+            notebook = json.loads((REPO / "notebook/milestone2.ipynb").read_text(encoding="utf-8"))
             namespace = {"CONFIG_OVERRIDES": {
                 "REPO_DIR": str(REPO), "CORPUS_DIRS": [str(p) for p in inputs],
                 "RUN_DIR": str(root / "run"), "USE_DRIVE": False, "WORKERS": 1,
@@ -158,7 +158,7 @@ class FullColabNotebook(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             make_paper(root / "corpus", "2606-00734", "2606.00734", {1: "no_tex"})
-            with patch("src.tools.run_m2_full.os.cpu_count", return_value=1):
+            with patch("modules.tools.run_m2_full.os.cpu_count", return_value=1):
                 result = run_full([str(root / "corpus")], root / "run", workers=2)
             self.assertEqual(result["metrics"]["workers"], 2)
             self.assertEqual(result["metrics"]["cpu_count"], 1)

@@ -5,8 +5,8 @@ from __future__ import annotations
 import unittest
 
 from helpers import DOC  # noqa: F401  (sets sys.path)
-from src.assemble import iter_nodes
-from src.hier_parser import normalize_math, parse_document, split_sentences, strip_comments
+from modules.assemble import iter_nodes
+from modules.hier_parser import normalize_math, parse_document, split_sentences, strip_comments
 
 
 def kinds(root):

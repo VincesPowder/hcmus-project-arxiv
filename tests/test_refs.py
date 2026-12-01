@@ -7,8 +7,8 @@ import unittest
 from pathlib import Path
 
 from helpers import DOC, make_version  # noqa: F401  (sets sys.path)
-from src.gather import gather_version
-from src import refs
+from modules.gather import gather_version
+from modules import refs
 
 
 class TestParseBib(unittest.TestCase):

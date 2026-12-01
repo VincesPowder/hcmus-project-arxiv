@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 from helpers import DOC, make_paper
-from src import dev_stubs, pipeline
+from modules import dev_stubs, pipeline
 
 
 def load(out_dir, key):

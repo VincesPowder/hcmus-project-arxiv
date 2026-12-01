@@ -3,8 +3,8 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from refs import extract_bibitems
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from modules.refs import extract_bibitems
 
 
 class BibitemFields(unittest.TestCase):

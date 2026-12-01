@@ -1,4 +1,4 @@
-"""Tests of src/features.py on tiny hand-made tables. No real data, no network, no Drive."""
+"""Tests of modules/features.py on tiny hand-made tables. No real data, no network, no Drive."""
 import sys
 import unittest
 from pathlib import Path
@@ -6,9 +6,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from features import BASE_FEATURES, RELATIVE_FEATURES, build_features, feature_columns  # noqa: E402
-from pairs import PAIR_KEYS, build_pairs  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from modules.features import BASE_FEATURES, RELATIVE_FEATURES, build_features, feature_columns  # noqa: E402
+from modules.pairs import PAIR_KEYS, build_pairs  # noqa: E402
 
 PAPER = "2602.12886"                                                    # publication year 2026
 

@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 
 from helpers import DOC, make_paper  # noqa: F401  (sets sys.path)
-from src import pipeline
+from modules import pipeline
 
 
 class RealPipelineCase(unittest.TestCase):

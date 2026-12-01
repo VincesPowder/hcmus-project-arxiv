@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from helpers import DOC, make_version, write
-from src.gather import find_cited_keys, gather_version, strip_comments, load_bib_texts
+from modules.gather import find_cited_keys, gather_version, strip_comments, load_bib_texts
 
 
 class GatherCase(unittest.TestCase):

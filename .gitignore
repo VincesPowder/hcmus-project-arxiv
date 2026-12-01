@@ -14,3 +14,10 @@ book/_generated/
 work_m3/
 *.sqlite
 *.sqlite-journal
+
+.ipynb_checkpoints/
+labels/
+metrics/
+*.egg-info/
+work_m2/
+report_data.zip

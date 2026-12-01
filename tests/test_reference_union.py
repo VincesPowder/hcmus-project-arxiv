@@ -1,8 +1,8 @@
 """Regressions for complementary metadata, key reuse and safe dedup."""
 import unittest
 from helpers import DOC, make_paper, make_version
-from src.gather import gather_version
-from src import refs, pipeline
+from modules.gather import gather_version
+from modules import refs, pipeline
 import json
 import tempfile
 from pathlib import Path
@@ -161,7 +161,7 @@ class RealSourceRegressions(unittest.TestCase):
         self.assertEqual(refs.parse_bib(text, {"a"}), [refs.parse_bib(text)[0]])
 
     def test_unclosed_inline_math_is_not_catastrophic(self):
-        from src.hier_parser import normalize_text
+        from modules.hier_parser import normalize_text
         with pipeline.time_limit(2):
             result = normalize_text("$" + r"\alpha " * 200)
         self.assertTrue(result)

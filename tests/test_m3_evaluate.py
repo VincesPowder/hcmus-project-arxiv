@@ -5,14 +5,14 @@ from pathlib import Path
 
 import pandas as pd
 
-# Allow importing evaluate.py whether placed in src/ or output/
+# Allow importing evaluate.py whether placed in modules/ or output/
 ROOT = Path(__file__).resolve().parents[1]
-for candidate in (ROOT / "src", Path(__file__).resolve().parent):
+for candidate in (ROOT / "modules", Path(__file__).resolve().parent):
     if (candidate / "evaluate.py").exists():
         sys.path.insert(0, str(candidate))
         break
 
-from evaluate import compute_query_ranks, evaluate_predictions, extract_errors, mrr_at_5
+from modules.evaluate import compute_query_ranks, evaluate_predictions, extract_errors, mrr_at_5
 
 
 class TestEvaluateMRR(unittest.TestCase):

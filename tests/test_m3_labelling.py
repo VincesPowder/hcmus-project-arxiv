@@ -1,8 +1,8 @@
 import sys
 import unittest
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-from m3.labelling import ids, match, prepare, Store
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from modules.m3.labelling import ids, match, prepare, Store
 import tempfile
 import csv
 

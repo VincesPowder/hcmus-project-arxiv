@@ -2,7 +2,7 @@
 import unittest
 
 from helpers import DOC  # noqa: F401  (sets sys.path)
-from src.assemble import Node, PaperAssembler, canonical
+from modules.assemble import Node, PaperAssembler, canonical
 
 KEY, ARXIV = "2310-12345", "2310.12345"
 

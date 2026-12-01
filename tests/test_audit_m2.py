@@ -2,8 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 from helpers import DOC, make_paper
-from src import pipeline
-from src.tools.audit_m2 import audit
+from modules import pipeline
+from modules.tools.audit_m2 import audit
 
 
 class GroupAudit(unittest.TestCase):

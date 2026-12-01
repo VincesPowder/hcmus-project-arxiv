@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 from helpers import DOC, make_paper
-from src import pipeline
-from src.tools.export_verified_m2 import export
+from modules import pipeline
+from modules.tools.export_verified_m2 import export
 
 
 @unittest.skipUnless(importlib.util.find_spec("pyarrow") and importlib.util.find_spec("pandas"),

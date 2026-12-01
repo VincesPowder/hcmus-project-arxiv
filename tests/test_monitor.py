@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import Mock
 
 try:
-    from src.crawler_monitor import ResourceMonitor
+    from modules.crawler_monitor import ResourceMonitor
 except ImportError:
     ResourceMonitor = None
 
