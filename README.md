@@ -1,49 +1,49 @@
-# HCMUS — arXiv: thu thập, phân tích LaTeX và reference matching
+# HCMUS — arXiv: Data Collection, LaTeX Parsing, and Reference Matching
 
-Đồ án Nhập môn Khoa học dữ liệu, **nhóm 2**, gồm ba milestone liên tiếp.
-README này là tài liệu duy nhất của repo; notebook chứa cả giải thích lẫn các bước thực thi.
-Python **3.10+**, chạy CPU trên macOS, Linux, Windows hoặc Google Colab.
+Introduction to Data Science course project, **Group 2**, covering three consecutive milestones.
+This README is the repository's single documentation file; the notebooks contain explanations and executable workflows.
+Requires **Python 3.10+** and runs on CPU on macOS, Linux, Windows, or Google Colab.
 
 | Milestone | Notebook | Input → Output |
 |---|---|---|
-| M1 — Crawling | [milestone1.ipynb](notebook/milestone1.ipynb) | ID arXiv → mọi version LaTeX/BibTeX, papers/references Parquet, logs/metrics |
-| M2 — Hierarchical parsing | [milestone2.ipynb](notebook/milestone2.ipynb) | Corpus M1 → JSON cây, elements/hierarchy/bibtex Parquet, audit, biểu đồ |
-| M3 — Reference matching | [milestone3.ipynb](notebook/milestone3.ipynb) | M1 references + M2 bibtex → nhãn, features, baselines/LambdaRank, MRR@5 và error analysis |
+| M1 — Crawling | [milestone1.ipynb](notebook/milestone1.ipynb) | arXiv IDs → all LaTeX/BibTeX versions, papers/references Parquet, logs, and metrics |
+| M2 — Hierarchical parsing | [milestone2.ipynb](notebook/milestone2.ipynb) | M1 corpus → tree JSON, elements/hierarchy/bibtex Parquet, audits, and figures |
+| M3 — Reference matching | [milestone3.ipynb](notebook/milestone3.ipynb) | M1 references + M2 bibtex → labels, features, baselines/LambdaRank, MRR@5, and error analysis |
 
-## Cấu trúc và quy ước
+## Repository Structure and Conventions
 
 ```text
 hcmus-project-arxiv/
-├── README.md                 # hướng dẫn và toàn bộ tài liệu milestone
-├── requirements.txt          # nguồn dependencies duy nhất
-├── modules/                  # Python package; imports dùng modules.*
-│   ├── main.py, crawler_*.py  # crawler M1 dùng trong notebook
+├── README.md                 # instructions and all milestone documentation
+├── requirements.txt          # single dependency specification
+├── modules/                  # Python package; imports use modules.*
+│   ├── main.py, crawler_*.py  # M1 crawler used by the notebook
 │   ├── source_download.py, publication_discovery.py, reference_metadata.py
-│   ├── run_crawl.py           # staged crawler CLI bổ sung
+│   ├── run_crawl.py           # additional staged crawler CLI
 │   ├── common/, discovery/, download/, references/
 │   ├── pipeline.py, gather.py, hier_parser.py, assemble.py, refs.py
-│   ├── tools/                # runner/audit/export M2, split M3
-│   ├── labeling/             # tạo sheet và manual matching
-│   ├── m3/                   # labelling, quality, workflow giới hạn RAM
+│   ├── tools/                # M2 runner/audit/export and M3 splitting
+│   ├── labeling/             # sheet generation and manual matching
+│   ├── m3/                   # labelling, quality, and memory-bounded workflows
 │   ├── pairs.py, features.py, train.py, predict.py, evaluate.py
-│   └── group_ids.txt         # bốn khoảng ID được giao
+│   └── group_ids.txt         # four assigned ID ranges
 ├── notebook/
 │   ├── milestone1.ipynb
 │   ├── milestone2.ipynb
 │   └── milestone3.ipynb
-└── tests/                    # unittest, fixtures tạo trong thư mục tạm
+└── tests/                    # unittest; fixtures created in temporary directories
 ```
 
-Dữ liệu phát sinh được tách khỏi mã: `corpus/`, `work/`, `work_m2/`, `parsed/`,
-`work_m3/`, `labels/`, logs, SQLite, Parquet không commit. Giữ nguyên dữ liệu gốc;
-không chạy nhiều runtime cùng ghi một output directory. CLI chính dùng `python -m modules.…`
-từ thư mục gốc để imports và multiprocessing nhất quán trên các hệ điều hành.
-Các module crawler cũ và staged crawler vẫn được giữ để không mất chức năng.
+Generated data is kept separate from source code: do not commit `corpus/`, `work/`, `work_m2/`,
+`parsed/`, `work_m3/`, `labels/`, logs, SQLite databases, or Parquet outputs. Preserve the original inputs;
+do not let multiple runtimes write to one output directory. Run the primary CLIs as `python -m modules.…`
+from the repository root for consistent imports and multiprocessing across operating systems.
+The older crawler modules and the staged crawler are retained to preserve their functionality.
 
-## Cài đặt một lần và mở notebook
+## Install Once and Open the Notebooks
 
 ```bash
-git clone https://github.com/VincesPowder/hcmus-project-arxiv.git
+git clone --branch Khoi https://github.com/VincesPowder/hcmus-project-arxiv.git
 cd hcmus-project-arxiv
 python3 -m venv .venv
 source .venv/bin/activate
@@ -52,24 +52,25 @@ python -m ipykernel install --user --name arxiv-project --display-name "arXiv pr
 python -m jupyterlab notebook/
 ```
 
-Windows: dùng `python` thay `python3`, kích hoạt bằng `.venv\Scripts\Activate.ps1`.
-Chọn kernel **arXiv project** trong Jupyter, chạy cell theo thứ tự. Mỗi notebook tự tìm
-repo từ thư mục gốc hoặc `notebook/`. Không cần tự chỉnh `sys.path` hay copy module.
-LightGBM cần OpenMP: nếu macOS báo thiếu `libomp.dylib`, cài `brew install libomp` rồi mở lại kernel.
-`requirements.txt` bao gồm M1–M3, Jupyter và công cụ kiểm tra notebook; không có file requirements khác.
+On Windows, use `python` instead of `python3` and activate the environment with `.venv\Scripts\Activate.ps1`.
+Select the **arXiv project** kernel in Jupyter and run cells in order. Each notebook locates the repository
+from its root directory or `notebook/`; no manual `sys.path` changes or module copying are needed.
+LightGBM requires OpenMP: if macOS reports a missing `libomp.dylib`, run `brew install libomp` and restart the kernel.
+`requirements.txt` includes M1–M3, Jupyter, and notebook validation tools; there are no other requirements files.
 
-Colab: chọn CPU, clone **bản repo chứa thay đổi tái cấu trúc** vào `/content/hcmus-project-arxiv`,
-chạy `%cd /content/hcmus-project-arxiv` và `%pip install -r requirements.txt` một lần.
-Notebook có hỗ trợ mount Drive. Sau khi thay đổi này được push lên nhánh bạn dùng, có thể mở file
-`notebook/milestoneN.ipynb` trực tiếp từ GitHub bằng Colab. Bản thay đổi local chưa có trên GitHub.
-`SYNC_REPOSITORY=False` và `INSTALL_DEPENDENCIES=False` mặc định ở M2 để không cập nhật code/cài lại mỗi lượt.
-Nếu muốn dùng clone tự động của M2, sửa `REPO_URL`, `BRANCH`, `REPO_DIR` đúng bản đã publish rồi bật sync.
+For Colab, select CPU and clone the **`Khoi` branch containing the restructured code** into
+`/content/hcmus-project-arxiv`. Run `%cd /content/hcmus-project-arxiv` and
+`%pip install -r requirements.txt` once. The notebooks support mounting Drive, and
+`notebook/milestoneN.ipynb` can be opened from the published branch through Colab.
+M2 defaults to `SYNC_REPOSITORY=False` and `INSTALL_DEPENDENCIES=False` to avoid updating code or
+reinstalling packages on every run. To enable automatic cloning, first set `REPO_URL`, `BRANCH`, and
+`REPO_DIR` to the published revision you intend to use, then enable synchronization.
 
-## Chạy lần lượt ba milestone
+## Run the Three Milestones in Order
 
-### M1 — corpus và bảng metadata
+### M1 — Corpus and Metadata Tables
 
-Đặt biến môi trường trước khi mở Jupyter (PowerShell dùng `$env:TÊN="giá trị"`):
+Set environment variables before opening Jupyter (PowerShell syntax: `$env:NAME="value"`):
 
 ```bash
 export CRAWLER_CONTACT_EMAIL="your-email@example.com"
@@ -77,11 +78,11 @@ export CRAWLER_USER_AGENT="HCMUS-arXiv/1.0 (mailto:your-email@example.com)"
 export S2_API_KEY="your-key"
 ```
 
-Không đưa key vào Git. Colab có thể đọc ba giá trị từ Secrets. Không có S2 key thì
-reference crawling chậm hơn. Notebook mặc định `LIMIT=5`, ghi `test_corpus/test_work`;
-kiểm tra logs rồi đặt `LIMIT=0` để chạy toàn bộ ID nhóm vào `corpus/work`.
-`USE_DRIVE`, `DATA_ROOT`, `BACKUP` là các cấu hình cần chỉnh; backup chỉ phục vụ full run.
-Khi ngắt phiên, dùng cùng corpus/work để resume.
+Keep API keys out of Git. Colab can read these three values from Secrets. Without an S2 key,
+reference crawling is slower. The notebook defaults to `LIMIT=5`, writing to `test_corpus/test_work`.
+Inspect the logs, then set `LIMIT=0` to process all group IDs into `corpus/work`.
+Adjust `USE_DRIVE`, `DATA_ROOT`, and `BACKUP`; periodic backup is used for full runs only.
+After a disconnection, reuse the same corpus/work directories to resume.
 
 ```bash
 python -m modules.main --ids-file modules/group_ids.txt --limit 5 --corpus-dir test_corpus --work-dir test_work
@@ -89,47 +90,50 @@ python -m modules.main --ids-file modules/group_ids.txt --limit 5 --corpus-dir t
 python -m modules.main --ids-file modules/group_ids.txt --corpus-dir corpus --work-dir work
 ```
 
-Output gồm `paper.json`, `vN/metadata.json`, `.tex/.bib`, `work/tables/{papers,references}.parquet`,
-logs CSV và `metrics.json`. `report_data.zip` chỉ chứa báo cáo nhỏ, không chứa corpus.
+Outputs include `paper.json`, `vN/metadata.json`, `.tex/.bib` sources,
+`work/tables/{papers,references}.parquet`, CSV logs, and `metrics.json`.
+`report_data.zip` contains small reports only, not the corpus.
 
-### M2 — cây phân cấp, reference union và Parquet
+### M2 — Hierarchical Trees, Reference Union, and Parquet
 
-Sửa `CONFIG.CORPUS_DIRS` thành danh sách corpus **đã có từ M1**; `RUN_DIR` là thư mục output mới,
-`USE_DRIVE=False` cho local. Chạy thử `LIMIT=5`, sau đó dùng `LIMIT=0` với **RUN_DIR mới** cho full input.
-`WORKERS=2`, `TIMEOUT=120`, `SHARD_SIZE=250` là điểm khởi đầu; tăng workers theo RAM và tốc độ I/O.
-Không crawl trong M2. Notebook hỗ trợ cả hai layout corpus mô tả bên dưới.
+Set `CONFIG.CORPUS_DIRS` to corpora **already collected by M1** and choose a new output `RUN_DIR`.
+Use `USE_DRIVE=False` locally. Start with `LIMIT=5`, then use `LIMIT=0` with a **new RUN_DIR** for the full input.
+`WORKERS=2`, `TIMEOUT=120`, and `SHARD_SIZE=250` are starting values; increase workers according to available
+RAM and I/O throughput. M2 does not crawl. The notebook supports both corpus layouts described below.
 
 ```bash
 python -m modules.tools.run_m2_full --corpus-dirs corpus --run-dir work_m2/full --workers 2 --timeout 120
 ```
 
-Notebook chạy inventory → parse mọi version → audit → xuất Parquet mới → thống kê/biểu đồ → ZIP → verification.
-Đầu ra chính: `parsed/*.json`, `audit/*`, `exports/<export-id>/tables/{elements,hierarchy,bibtex}/*.parquet`,
-`latest_result.json`, `work/parse_metrics.json`, `pipeline_verification.json`, `reports.zip`.
-JSON hoàn tất được tái sử dụng khi resume. Đổi code parser, input, timeout hoặc bib scope cần output mới.
-`partial` vẫn xuất được dữ liệu tốt; `checks=passed` chỉ xác nhận coverage/schema, không khẳng định
-reference đã sạch hoặc toàn bộ 20.000 bài đã hoàn tất. Các citation key xung đột giữ đủ ứng viên và provenance.
+The workflow is inventory → parse every version → audit → fresh Parquet export → statistics/figures → ZIP → verification.
+Main outputs are `parsed/*.json`, `audit/*`, `exports/<export-id>/tables/{elements,hierarchy,bibtex}/*.parquet`,
+`latest_result.json`, `work/parse_metrics.json`, `pipeline_verification.json`, and `reports.zip`.
+Completed JSON outputs are reused on resume. Parser code, input, timeout, or bibliography-scope changes require a new output directory.
+A `partial` run still exports valid data. `checks=passed` confirms coverage/schema checks; it does not establish
+clean references or completion of all 20,000 papers. Conflicting citation keys retain all candidates and their provenance.
 
-### M3 — split, gán nhãn, features và mô hình
+### M3 — Splitting, Labelling, Features, and Models
 
-1. Tạo `selection.csv` từ candidates; chia theo **publication** để tránh leakage.
-2. Sửa cell cấu hình M3: `MSSV`, `PAPERS`, `BIBTEX_DIR` (export M2), `REFERENCES_PARQUET` (M1),
-   `SELECTION_CSV`, `OUTPUT_DIR`, `FILLED_DIR`. Các đường dẫn Drive sẵn có là ví dụ cần thay theo dữ liệu thật.
-3. Chạy MAKE → kiểm tra CSV → chuẩn bị filled → MANUAL MATCHING → CHECK & COLLECT.
-   `1`–`5` chọn gợi ý, `m` nhập ID, `n` xác nhận none, `s` bỏ qua, `q` lưu paper hiện tại.
-   Cần ít nhất 5 paper × 20 nhãn = 100 nhãn/người. Không ghi đè file filled đã có.
-4. Sinh nhãn auto bằng `modules.label_auto`, kiểm tra bằng `modules.check_labels` (chi tiết labelling bên dưới).
-   Manual và auto là hai nhóm riêng; kiểm tra chất lượng matcher trên manual, không lấy auto làm ground truth độc lập.
-5. Gộp labels tất cả người, chuyển schema bằng hàm bên dưới. Chỉ bật `RUN_MODELLING=True` khi có đủ dữ liệu.
-   Phần cuối notebook sinh features theo từng publication rồi chạy train, baselines, ablation và đánh giá.
+1. Create `selection.csv` from candidates for a new selection; split by **publication** to prevent leakage.
+   For the group's finalized v3 selection, reuse the existing file and follow the replacement procedure below.
+2. Edit the M3 configuration cell: `MSSV`, `PAPERS`, `BIBTEX_DIR` (M2 export), `REFERENCES_PARQUET` (M1),
+   `SELECTION_CSV`, `OUTPUT_DIR`, and `FILLED_DIR`. Existing Drive paths are examples to replace with your actual data paths.
+3. Run MAKE → CSV validation → filled-directory preparation → MANUAL MATCHING → CHECK & COLLECT.
+   Use `1`–`5` to choose a suggestion, `m` for a manual ID, `n` to confirm none, `s` to skip, and `q` to save the current paper.
+   Each person needs at least 5 papers × 20 labels = 100 labels. Existing filled files are preserved.
+4. Generate automatic labels with `modules.label_auto` and validate them with `modules.check_labels`; see the detailed labelling section.
+   Manual and automatic papers are separate pools. Assess matcher quality against manual labels; automatic output is not independent ground truth.
+5. Merge all members' labels and normalize their schema using the function below. Enable `RUN_MODELLING=True` only when all inputs are ready.
+   The final notebook section exports features per publication, then runs training, baselines, ablation, and evaluation.
 
 ```bash
+# For a new selection only; do not regenerate the group's finalized v3 selection.
 python -m modules.tools.split --candidates modules/tools/candidates.csv --out-dir work_m3/selection
 python -m modules.label_auto --help
 python -m modules.check_labels --help
 ```
 
-Chuẩn hóa schema labels cho mô hình (cell Python hoặc script từ repo root):
+Normalize model labels in a Python cell or script launched from the repository root:
 
 ```python
 from modules.m3.workflow import normalize_labels, export_features
@@ -138,10 +142,10 @@ export_features("work_m2/full/exports/EXPORT_ID/tables/bibtex",
                 "work/tables/references.parquet", "work_m3/selection/selection.csv", "work_m3/features")
 ```
 
-Hàm chuyển `ref_arxiv_id/source` → `groundtruth_arxiv_id/label_source`, giữ `none`, bỏ nhãn rỗng,
-phát hiện nhãn mâu thuẫn trên cùng `(arxiv_id,citation_key)`. `export_features` yêu cầu thư mục mới,
-chỉ xuất toàn bộ dataset khi hoàn tất, không trộn shard cũ. Không biến none thành candidate;
-MRR chỉ tính query có ground truth arXiv hợp lệ theo protocol hiện tại.
+The function converts `ref_arxiv_id/source` to `groundtruth_arxiv_id/label_source`, preserves `none`,
+drops empty labels, and rejects conflicting labels for the same `(arxiv_id,citation_key)`.
+`export_features` requires a fresh directory and publishes the dataset only after completion, without mixing old shards.
+It does not convert none into a candidate. Under the current protocol, MRR includes only queries with valid arXiv ground truth.
 
 ```bash
 python -m modules.train --features work_m3/features --labels work_m3/labels.csv --selection work_m3/selection/selection.csv --out-dir work_m3/models
@@ -149,56 +153,55 @@ python -m modules.predict --features work_m3/features --labels work_m3/labels.cs
 python -m modules.evaluate --help
 ```
 
-Mô hình so sánh heuristic, Logistic Regression và LightGBM LambdaRank, early stopping trên validation;
-giữ test để đánh giá. Có feature importance, ablation theo nhóm feature, top-5 candidates và errors_test.
-Không suy diễn số liệu mô hình khi chưa chạy trên dữ liệu thật.
+Training compares a heuristic, Logistic Regression, and LightGBM LambdaRank, with early stopping on validation data
+and a held-out test set. Outputs include feature importance, feature-group ablation, top-five candidates, and `errors_test`.
+Do not report model results before running on real data.
 
-## Hiệu năng và tái lập kết quả
+## Performance and Reproducibility
 
-- M1: backup tăng dần chỉ copy file đổi, một thread có thể dừng được; dùng list arguments thay shell pipeline,
-  lỗi crawler được truyền về notebook. Không cài lại package mỗi lượt, không che exit code bằng `tee`.
-- M2: giữ multiprocessing/timeout/resume và đọc inventory đồng thời sẵn có; preview CSV chỉ đọc 10 dòng,
-  preview Parquet bằng Arrow `head`, không tải cả bảng chỉ để hiển thị vài dòng.
-- M3: Arrow lọc từng publication trước khi tạo cross product; ghi feature theo shard, tránh giữ toàn bộ
-  ma trận corpus trong RAM. MRR vector hóa so khớp năm candidate, giữ nguyên thứ hạng khi candidate trùng.
-  Training vẫn nạp toàn bộ feature đã chọn vào RAM; giảm số publication nếu môi trường không đủ RAM.
-- Ghi commit, Python/dependency versions (`python -m pip freeze`), cấu hình, fingerprint input,
-  workers, thời gian, peak RSS và fresh/resume. Chỉ so sánh benchmark trên cùng dữ liệu và runtime;
-  chưa có benchmark full corpus cho bản tái cấu trúc này.
+- M1 uses incremental backup that copies only changed files and one stoppable thread. Commands use argument lists;
+  crawler failures propagate to the notebook. Packages are not reinstalled every run, and `tee` does not hide exit codes.
+- M2 retains multiprocessing, timeout, resume, and concurrent inventory reads. CSV previews read only ten rows;
+  Parquet previews use Arrow `head` rather than loading complete tables to display a few rows.
+- M3 filters each publication with Arrow before generating its cross product and writes feature shards rather than
+  retaining the corpus-wide matrix in RAM. Vectorized MRR comparison preserves first-match ranks for duplicate candidates.
+  Training still loads all selected features into RAM; reduce the selected publication count if memory is insufficient.
+- Record the commit, Python/dependency versions (`python -m pip freeze`), configuration, input fingerprint, worker count,
+  elapsed time, peak RSS, and fresh/resume status. Compare benchmarks on the same inputs and runtime.
+  No full-corpus benchmark has been performed for this restructuring.
 
-## Kiểm tra
+## Validation
 
 ```bash
 python -m pip check
 python -m unittest discover -s tests -v
 ```
 
-Tests có fixture nhỏ, không tải 20.000 bài. M2 được thực thi từng code cell với clone/install/Drive tắt,
-kiểm tra JSON, Parquet typed schema, audit, conflict, resume, biểu đồ và ZIP.
-M1 dùng mock crawler ở kiểm thử offline; M3 dùng dữ liệu nhỏ cho MAKE/COLLECT và luồng train/predict.
-Đây là kiểm chứng tích hợp và hồi quy; full crawl, tài khoản Drive và gán nhãn thật cần môi trường/dữ liệu của nhóm.
+Tests use small fixtures and do not download 20,000 papers. Every M2 code cell is executed with cloning,
+installation, and Drive disabled, checking JSON, typed Parquet schemas, audits, conflicts, resume, figures, and ZIP output.
+Offline M1 tests mock the crawler; M3 tests use small inputs for MAKE/COLLECT and train/predict.
+These are integration and regression checks. Full crawling, Drive access, and real manual labelling require the group's data and environment.
 
-### Phép đo cục bộ cho bước tính MRR
+### Local Measurement of MRR Computation
 
-Ngày 01/12/2026, Python 3.13, môi trường venv cài từ requirements.txt: so sánh
-`compute_query_ranks` gốc với bản vector hóa trên 20.000 query tổng hợp, mỗi query có năm candidate
-và ground truth ở vị trí thứ ba. Trung vị ba lượt: **2,5449 giây → 0,0900 giây** (khoảng 28 lần).
-Hai DataFrame kết quả đã được đối chiếu tương đương, không tính khác biệt dtype của rank.
-Phép đo này chỉ áp dụng cho hàm tính rank trên dữ liệu tổng hợp, không đại diện thời gian toàn notebook
-hay kết quả mô hình trên corpus thật. Toàn bộ hàm/lớp Python từ repo gốc vẫn được giữ sau di chuyển.
+On December 1, 2026, using Python 3.13 and a venv installed from `requirements.txt`, the original and vectorized
+`compute_query_ranks` functions were compared on 20,000 synthetic queries with five candidates each and the correct
+answer ranked third. Median times over three runs were **2.5449 seconds → 0.0900 seconds** (approximately 28 times faster).
+The resulting DataFrames were checked for equivalence, ignoring rank dtype differences.
+This measurement covers only rank computation on synthetic data; it does not represent total notebook runtime or real-corpus model performance.
+All original Python functions and classes were retained after relocation.
 
-## Tài liệu kỹ thuật và bàn giao đầy đủ
+## Complete Technical Documentation and Handover Notes
 
-Các phần tiếp theo hợp nhất nội dung của README M1/M2, hướng dẫn nhóm M3, labelling và manual labelling
-đã có trong repo. Các số liệu, phân công, đường dẫn Drive và mốc thời gian là **ghi nhận của nhóm ở phiên bản gốc**,
-không phải kết quả đo lại sau tái cấu trúc. Ưu tiên hướng dẫn chạy ở trên khi gặp lệnh môi trường cũ.
-Repo checkout này không chứa `book/` hay `reports/`; không thể build Jupyter Book hoặc kiểm tra báo cáo
-được đề cập trong tài liệu gốc. Nội dung báo cáo hiện có được giữ ngay trong README này.
-
+The following sections consolidate the original M1/M2 README, M3 team guide, labelling guide, and manual labelling instructions.
+Their statistics, assignments, Drive paths, and dates are **historical records from the original version**, not new measurements
+from the restructuring. Use the instructions above when older environment instructions differ.
+This checkout contains neither `book/` nor `reports/`, so the referenced Jupyter Book and external report files cannot be
+built or checked here. All report content available in this repository is retained below.
 
 ---
 
-## Nội dung hợp nhất: README.md
+## Consolidated M1/M2 Technical Guide
 
 ### arXiv project — Milestone 1 (crawling) and Milestone 2 (hierarchical parsing)
 
@@ -224,12 +227,12 @@ The group is assigned **20,000 publications**: four non-overlapping ranges of 5,
 | 24127465 | Tạ Mai Như Ngọc | `2602.09870`–`2602.14869` |
 | 24127534 | Trương Quang Tạo | `2512.18231`–`2512.23230` |
 
-#### Báo cáo Jupyter Book ở phiên bản gốc
+#### Jupyter Book Reports in the Original Version
 
-Tài liệu gốc mô tả Jupyter Book M1/M2 và report_metrics.py nhưng các file này không có trong checkout.
-Các biến M2_PARSED_DIRS và M2_METRICS_FILES từng dùng để đọc output/metrics có sẵn, không parse corpus.
-Báo cáo công khai được nhóm ghi nhận: https://denver1106.github.io/hcmus-project-arxiv/.
-Không dùng lệnh build book trong repo này.
+The original documentation describes M1/M2 Jupyter Book reports and `report_metrics.py`, which are absent from this checkout.
+`M2_PARSED_DIRS` and `M2_METRICS_FILES` were used to read existing outputs and metrics rather than parse the corpus.
+The team recorded a [public report site](https://denver1106.github.io/hcmus-project-arxiv/).
+Do not run a Jupyter Book build in this repository.
 
 ---
 
@@ -241,14 +244,15 @@ parse progress and failures remain visible while the full run is in progress.
 `WORKERS` is honored even above the CPU count, allowing overlap of Drive reads.
 Start with 2; increase within the runtime's RAM limit when input is I/O bound.
 
-[Open the notebook from main](https://colab.research.google.com/github/VincesPowder/hcmus-project-arxiv/blob/main/notebook/milestone2.ipynb).
+[Open the notebook from Khoi](https://colab.research.google.com/github/VincesPowder/hcmus-project-arxiv/blob/Khoi/notebook/milestone2.ipynb).
 
 Choose **CPU**, edit `CORPUS_DIRS` and `RUN_DIR` in the configuration cell, then **Run all**.
 `LIMIT=0` processes the complete supplied input. Several corpus directories are supported;
 each must directly contain publication folders in either the standard M1 layout or
 `paper_metadata.json + sources/vN/manifest.json` layout.
 
-The notebook clones this branch, installs only M2 dependencies, mounts Drive if enabled,
+When repository synchronization and dependency installation are enabled, the notebook prepares the configured branch
+and the shared requirements. It mounts Drive if enabled, then
 parses every declared version, applies version-specific reference aliases, audits results,
 exports fresh Parquet shards and displays actual coverage/quality/performance.
 It never crawls or downloads the corpus.
@@ -257,7 +261,7 @@ The final notebook cell writes `pipeline_verification.json` and checks selected-
 coverage, schema and the previously failing publications present in that input. It raises
 if those checks fail, after preserving exported files. Passing these checks does not clear
 reference/source quality flags or turn a `partial` result into full M2 completion.
-The verified 5,000-paper Colab run (`reports/m2_colab_full_2606_20261120.md`, tài liệu gốc)
+The verified 5,000-paper Colab run (`reports/m2_colab_full_2606_20261120.md`, original documentation)
 records the actual outputs and outstanding quality issues.
 
 ```text
@@ -332,7 +336,7 @@ raw-layout input, empty-source versions, figures, ZIP, resume and typed Parquet 
 
 #### 1. Repository layout
 
-Xem cây thư mục hợp nhất ở đầu README. Các entry point M1/M2 được giữ trong modules/.
+See the consolidated repository tree above. The M1/M2 entry points are retained under `modules/`.
 
 #### 2. Setup
 
@@ -688,384 +692,384 @@ run only measures the part that was re-executed.
 
 ---
 
-## Nội dung hợp nhất: HUONG_DAN_NHOM_M3.md
-
-### Hướng dẫn nhóm — Milestone 3 (Reference Matching)
-
-Tài liệu này giải thích M3 đang ở đâu, dữ liệu nằm ở đâu, mỗi người làm gì, và các file trao đổi giữa các bước.
-Những chỗ ghi **(đề xuất)** là gợi ý của người soạn, nhóm cần thống nhất; những chỗ còn lại lấy từ đề bài, bảng phân công hoặc kết quả đã chạy.
 
 ---
 
-#### 1. Tình trạng hiện tại
+## Consolidated Team Guide — Milestone 3 (Reference Matching)
 
-| Hạng mục | Trạng thái |
+This guide records the M3 project status, data locations, individual responsibilities, and exchange formats.
+Items marked **(proposal)** are the author's suggestions and require team agreement; other items come from the assignment,
+responsibility table, or previously completed runs. Status statements below describe the original handover date.
+
+### 1. Project Status at Handover
+
+| Item | Status |
 |---|---|
-| M1 (crawl) | Xong, dữ liệu thô nằm trên Drive dùng chung `arXiv-metadata-hcmus/` |
-| M2 (parse) | Xong cho cả 20.000 bài (chạy chung một lượt), 0 publication thất bại |
-| Chọn bài M3 (`split.py`) | Xong, đã chốt phiên bản **v3** |
-| Công cụ gán nhãn, matcher tự động | Đã triển khai `label_tool.py`, `label_auto.py`; đã kiểm thử dữ liệu giả, chưa chạy dữ liệu Drive thật |
-| Gán nhãn thủ công | Chưa bắt đầu |
-| Đặc trưng, mô hình, `predictions` | Chưa bắt đầu |
-| Dataset Hugging Face, poster | Chưa bắt đầu |
+| M1 crawling | Complete; raw data is on the shared `arXiv-metadata-hcmus/` Drive |
+| M2 parsing | Complete for all 20,000 papers in one combined run; zero failed publications |
+| M3 selection (`split.py`) | Complete; version **v3** finalized |
+| Labelling tools and automatic matcher | `label_tool.py` and `label_auto.py` implemented and tested on synthetic inputs; not yet run on real Drive data |
+| Manual labelling | Not started |
+| Features, models, and `predictions` | Not started |
+| Hugging Face datasets and poster | Not started |
 
-##### Số liệu M2 cần nhớ (lượt chạy `m2_full_v5`)
+#### Key M2 Statistics (`m2_full_v5`)
 
-- 20.000 publication, 29.085 version: 27.487 `parsed`, 1.593 `empty` (chỉ có PDF), 4 `no_root`, 1 `timeout`.
-- Bảng M2: `elements` 9.913.475 dòng, `hierarchy` 13.309.173 dòng, `bibtex` 904.091 dòng.
-- Bảng M1 `references` (chỉ giữ reference có arXiv ID): 372.085 dòng, thuộc 17.441 bài. Khoảng 2.559 bài không có reference nào nên không dùng được cho M3.
-- 74 bài có citation key mâu thuẫn trong cùng một version: key trong `bibtex` của các bài này là key tổng hợp (dạng `...__candidate`). Các bài này **đã bị loại khỏi mọi pool chọn**.
-- Phiên bản parser: commit `29a14fd`, `parser_sha256` bắt đầu `3b3abaed…` (lấy đủ chuỗi trong `parse_metrics.json`). **Không dùng** các bảng M2 cũ ở `arxiv_m2_outputs/range_*/m2_*` (commit `1b7f421`, thiếu 74 bài).
+- 20,000 publications and 29,085 versions: 27,487 `parsed`, 1,593 `empty` (PDF only), four `no_root`, and one `timeout`.
+- M2 tables: 9,913,475 `elements` rows, 13,309,173 `hierarchy` rows, and 904,091 `bibtex` rows.
+- M1 `references`, retaining only references with arXiv IDs: 372,085 rows across 17,441 papers.
+  Approximately 2,559 papers have no references and cannot be used for M3.
+- Seventy-four papers contain conflicting citation keys within a version. Their `bibtex` keys are synthetic
+  (such as `...__candidate`); these papers were **excluded from every selection pool**.
+- Parser commit: `29a14fd`; `parser_sha256` starts with `3b3abaed…` (retrieve the complete value from `parse_metrics.json`).
+  **Do not use** older M2 tables under `arxiv_m2_outputs/range_*/m2_*` (commit `1b7f421`, missing 74 papers).
 
----
+### 2. Data Locations
 
-#### 2. Dữ liệu nằm ở đâu
+These paths are on the **Drive of the person who ran M2**. That person must share the folders with the group
+with read access, and each member should add a shortcut to their own Drive.
 
-Các đường dẫn dưới đây là trên **Drive của người đã chạy M2**. Người đó cần chia sẻ thư mục cho cả nhóm (quyền xem) và mỗi người thêm shortcut vào Drive của mình.
-
-| Dữ liệu | Đường dẫn |
+| Data | Path |
 |---|---|
-| Parquet M2 (3 bảng, gộp 4 range) | `IntroDS/milestone2_outputs/m2_full_v5/exports/20261120-203957-9b2330/tables/{elements,hierarchy,bibtex}/` |
-| Kiểm tra chất lượng M2 | `m2_full_v5/audit/` (`coverage.csv`, `reference_conflicts.jsonl`, ...) |
-| JSON từng bài (đầy đủ thông tin chẩn đoán) | `m2_full_v5/parsed/<arxiv-id>.json` (tên dùng dấu gạch ngang) |
-| Bảng M1 `papers`, `references` theo từng range | `arxiv_m2_outputs/range_<TAG>/m1_tables/` hoặc `arXiv-metadata-hcmus/<range>/work/tables/` |
-| Danh sách ứng viên (20.000 bài, kèm cột đếm) | `IntroDS/m3_selection/candidates.csv` |
-| **Kết quả chọn bài (dùng chung)** | `m3_selection_v3/selection.csv` và `selection_meta.json` |
+| M2 Parquet: three tables combining four ranges | `IntroDS/milestone2_outputs/m2_full_v5/exports/20261120-203957-9b2330/tables/{elements,hierarchy,bibtex}/` |
+| M2 quality checks | `m2_full_v5/audit/` (`coverage.csv`, `reference_conflicts.jsonl`, etc.) |
+| Per-paper JSON with complete diagnostics | `m2_full_v5/parsed/<arxiv-id>.json` (hyphenated filenames) |
+| M1 `papers` and `references` per range | `arxiv_m2_outputs/range_<TAG>/m1_tables/` or `arXiv-metadata-hcmus/<range>/work/tables/` |
+| Candidate list: 20,000 papers and count columns | `IntroDS/m3_selection/candidates.csv` |
+| **Shared finalized selection** | `m3_selection_v3/selection.csv` and `selection_meta.json` |
 
-Quy tắc dữ liệu:
+Data conventions:
 
-- Thư mục dùng chung `arXiv-metadata-hcmus/` chỉ được **đọc**, không ghi vào.
-- Không đẩy dữ liệu (Parquet, JSON, zip) lên GitHub. Chỉ code và các file nhỏ dạng danh sách ID.
-- `arxiv_id` dùng dấu chấm trong bảng (`2602.09870`), nhưng tên thư mục/tên file JSON dùng dấu gạch ngang (`2602-09870`).
+- The shared `arXiv-metadata-hcmus/` folder is **read-only**.
+- Do not upload datasets (Parquet, JSON, ZIP) to GitHub; commit source code and small ID lists only.
+- Tables use dotted `arxiv_id` values (`2602.09870`), while folders and JSON filenames use hyphens (`2602-09870`).
 
-##### ID range từng người
+#### Individual ID Ranges
 
-| MSSV | Họ tên | ID range |
+| Student ID | Full name | ID range |
 |---|---|---|
 | 24127192 | Dương Minh Huỳnh Khôi | `2606.00734` – `2606.05733` |
 | 24127262 | Đỗ Thành Vinh | `2605.02338` – `2605.07337` |
 | 24127465 | Tạ Mai Như Ngọc | `2602.09870` – `2602.14869` |
 | 24127534 | Trương Quang Tạo | `2512.18231` – `2512.23230` |
 
----
+### 3. Assignment Requirements
 
-#### 3. Yêu cầu của đề (tóm tắt)
+- Each member manually labels **five papers in their own ID range**, with **at least 20 matching pairs** per paper
+  (BibTeX entry ↔ arXiv reference), for **at least 100 pairs** per member.
+- Automatically label **at least 10%** of the remaining papers (approximately 500 per member), excluding manual papers.
+- Combined group split: **test** has four manual and four automatic papers; **validation** has four of each;
+  **training** contains the rest.
+- A paper's candidate space is an `m × n` matrix: `m` BibTeX entries and `n` references with arXiv IDs from **that same paper**.
+- The model returns five candidates (`cand_1` … `cand_5`); an entry scores zero if its correct reference is outside the top five.
+- Evaluate **MRR@5** on labelled matching pairs in the test set. Entries without a matching reference are excluded.
+- Each member uploads a public Hugging Face Dataset for their own range: six sharded Parquet tables and a dataset card.
+  Include its public link in the submission. Use one shared GitHub repository and a single-page, portrait A2 `.pptx` poster.
 
-- Mỗi người gán nhãn thủ công **5 bài trong ID range của mình**, mỗi bài **≥ 20 cặp** (entry bibtex ↔ reference arXiv) khớp, mỗi người **≥ 100 cặp**.
-- Gán nhãn tự động cho **≥ 10%** số bài còn lại (khoảng 500 bài mỗi người), không trùng bài thủ công.
-- Chia tập (gộp cả nhóm): **Test** 4 thủ công + 4 tự động, **Valid** 4 + 4, **Train** phần còn lại.
-- Không gian ứng viên của mỗi bài: ma trận `m × n` (m = số entry bibtex, n = số reference có arXiv ID của **cùng bài đó**).
-- Mô hình trả về top 5 ứng viên (`cand_1` … `cand_5`). Đúng reference nằm ngoài top 5 thì điểm entry đó bằng 0.
-- Đánh giá bằng **MRR@5** trên các cặp có nhãn của tập test. Entry không có reference thì không tính.
-- Nộp: **mỗi người tự upload một Hugging Face Dataset cho ID range của mình** (sharded Parquet, 6 bảng, có dataset card), dán link công khai vào bài nộp. Code nằm trên 1 repo GitHub chung; poster là 1 file `.pptx` A2 dọc.
+Sources recorded by the team: “Project Requirements,” “Milestone 3 Responsibilities and Dataset Selection Rules,”
+and “Milestone 3 Submission Requirements and Rules.”
 
-Nguồn: các file "Yêu cầu đồ án", "Phân công công việc và quy tắc chọn bộ dataset cho Milestone 3", "Yêu cầu, quy tắc nộp Milestone 3".
+### 4. Finalized Selection (`split.py`, v3)
 
----
+`split.py` was run **once for the entire group**. Do not regenerate the finalized selection:
+changing the selected papers invalidates existing labelling work.
 
-#### 4. Kết quả chọn bài (`split.py`, phiên bản v3)
+#### Final Parameters to Record in the Report
 
-`split.py` được chạy **một lần cho cả nhóm**. Không ai chạy lại. Nếu chạy lại thì danh sách bài thay đổi và nhãn đã gán mất ý nghĩa.
-
-##### Thông số đã chốt (ghi vào báo cáo)
-
-| Mục | Giá trị |
+| Item | Value |
 |---|---|
-| Lệnh | `python split.py --candidates candidates.csv --out-dir m3_selection_v3 --hard-ratio 0.7 --manual-max-bib 150 --manual-max-refs 250` |
-| Seed | `m3-2026` (xếp hạng bằng SHA-256, không phụ thuộc phiên bản thư viện) |
-| SHA-256 của `candidates.csv` | `182ace6b68d05ccdef6b340de6c8c820bd59b12636634c2d51c44257dc9d6517` |
-| Mỗi người | 5 bài thủ công + 4 dự phòng + 500 bài tự động |
+| Command | `python split.py --candidates candidates.csv --out-dir m3_selection_v3 --hard-ratio 0.7 --manual-max-bib 150 --manual-max-refs 250` |
+| Seed | `m3-2026` (SHA-256 ranking, independent of library versions) |
+| `candidates.csv` SHA-256 | `182ace6b68d05ccdef6b340de6c8c820bd59b12636634c2d51c44257dc9d6517` |
+| Per member | Five manual, four reserve, and 500 automatic papers |
 
-##### Cách đọc `selection.csv`
+#### Reading `selection.csv`
 
-| Cột | Ý nghĩa |
+| Column | Meaning |
 |---|---|
-| `arxiv_id`, `owner` | Bài và MSSV chủ range |
-| `kind` | `manual` (đang dùng), `manual_reserve` (dự phòng), `manual_dropped` (đã thay), `auto` |
-| `partition` | `train`, `valid`, `test`, `reserve` hoặc `dropped` |
-| `slot` | Ô vai trò của bài thủ công (`test`, `valid`, `train1`…); bài dự phòng thế chỗ thừa hưởng đúng ô này |
-| `tier` | Độ khó: `thap` (khó), `vua` (vừa), `cao` (dễ) |
-| `n_bib`, `n_refs`, `n_any_hit`, `ratio` | Số entry bibtex, số reference arXiv, số cặp ước lượng, và `n_any_hit / n_refs` |
+| `arxiv_id`, `owner` | Paper and student ID of the range owner |
+| `kind` | `manual` (active), `manual_reserve`, `manual_dropped` (replaced), or `auto` |
+| `partition` | `train`, `valid`, `test`, `reserve`, or `dropped` |
+| `slot` | Manual-paper role (`test`, `valid`, `train1`, etc.); replacements inherit the same slot |
+| `tier` | Difficulty codes retained in data: `thap` = hard, `vua` = medium, `cao` = easy |
+| `n_bib`, `n_refs`, `n_any_hit`, `ratio` | BibTeX entry count, arXiv reference count, estimated matching-pair count, and `n_any_hit / n_refs` |
 
-Lọc phần của mình:
+Filter your own papers:
 
 ```python
 import pandas as pd
 sel = pd.read_csv("selection.csv", dtype=str)
-mine = sel[(sel.owner == "24127465") & (sel.kind == "manual")]    # 5 bài thủ công
-auto = sel[(sel.owner == "24127465") & (sel.kind == "auto")]      # 500 bài tự động
+mine = sel[(sel.owner == "24127465") & (sel.kind == "manual")]  # five manual papers
+auto = sel[(sel.owner == "24127465") & (sel.kind == "auto")]    # 500 automatic papers
 ```
 
-##### Độ khó nghĩa là gì
+#### Interpreting Difficulty
 
-`ratio` là tỷ lệ reference mà regex ID / tiêu đề trùng hệt bắt được. Bài có `ratio` thấp là bài mà nhiều entry **không** chứa arXiv ID, nên mô hình phải dựa vào tác giả, năm, độ tương tự tiêu đề. Test thủ công lấy từ tầng khó (`ratio` 0,54 – 0,68). Đây là mức khó vừa phải, không cực đoan: gần như mọi bài trong tập có `ratio` rất cao, vì reference của Semantic Scholar vốn là những bài có arXiv ID.
+`ratio` measures the proportion of references found by ID regex or exact title matching. A low ratio means many
+entries lack arXiv IDs, requiring the model to use authors, years, and title similarity.
+Manual test papers come from the hard tier (`ratio` 0.54–0.68). This is moderate rather than extreme difficulty:
+most papers in the pool have high ratios because Semantic Scholar references already correspond to papers with arXiv IDs.
 
-##### Bài thủ công của từng người
+#### Manual Papers by Member
 
-`n_any_hit` là **ước lượng cận dưới** số cặp khớp (chỉ đếm entry có ID hoặc tiêu đề trùng hệt), chưa phải nhãn.
+`n_any_hit` is a **lower-bound estimate**, counting only entries with matching IDs or exact titles; it is not a label count.
 
-**24127192 (2606)** — tổng ước lượng 131
+**24127192 (2606)** — estimated total 131
 
-| Ô | Bài | Tầng | n_bib | n_refs | n_any_hit |
+| Slot | Paper | Tier | n_bib | n_refs | n_any_hit |
 |---|---|---|---|---|---|
-| test | `2606.02285` | khó | 73 | 39 | 24 |
-| valid | `2606.04955` | vừa | 29 | 24 | 20 |
-| train1 | `2606.01753` | dễ | 44 | 25 | 25 |
-| train2 | `2606.04575` | vừa | 55 | 51 | 42 |
-| train3 | `2606.04623` | khó | 42 | 30 | 20 |
-| Dự phòng | `2606.05537` (khó, 20), `2606.02689` (khó, 36), `2606.03024` (vừa, 21), `2606.04295` (dễ, 40) | | | | |
+| test | `2606.02285` | hard | 73 | 39 | 24 |
+| valid | `2606.04955` | medium | 29 | 24 | 20 |
+| train1 | `2606.01753` | easy | 44 | 25 | 25 |
+| train2 | `2606.04575` | medium | 55 | 51 | 42 |
+| train3 | `2606.04623` | hard | 42 | 30 | 20 |
+| Reserve | `2606.05537` (hard, 20), `2606.02689` (hard, 36), `2606.03024` (medium, 21), `2606.04295` (easy, 40) | | | | |
 
-**24127262 (2605)** — tổng ước lượng 193
+**24127262 (2605)** — estimated total 193
 
-| Ô | Bài | Tầng | n_bib | n_refs | n_any_hit |
+| Slot | Paper | Tier | n_bib | n_refs | n_any_hit |
 |---|---|---|---|---|---|
-| test | `2605.06550` | khó | 64 | 44 | 30 |
-| valid | `2605.03025` | vừa | 66 | 65 | 50 |
-| train1 | `2605.06342` | dễ | 43 | 35 | 35 |
-| train2 | `2605.02890` | vừa | 86 | 66 | 53 |
-| train3 | `2605.04281` | khó | 123 | 39 | 25 |
-| Dự phòng | `2605.04816` (khó, **19**), `2605.03635` (khó, 28), `2605.02404` (vừa, 25), `2605.06200` (dễ, 23) | | | | |
+| test | `2605.06550` | hard | 64 | 44 | 30 |
+| valid | `2605.03025` | medium | 66 | 65 | 50 |
+| train1 | `2605.06342` | easy | 43 | 35 | 35 |
+| train2 | `2605.02890` | medium | 86 | 66 | 53 |
+| train3 | `2605.04281` | hard | 123 | 39 | 25 |
+| Reserve | `2605.04816` (hard, **19**), `2605.03635` (hard, 28), `2605.02404` (medium, 25), `2605.06200` (easy, 23) | | | | |
 
-**24127465 (2602)** — tổng ước lượng 133
+**24127465 (2602)** — estimated total 133
 
-| Ô | Bài | Tầng | n_bib | n_refs | n_any_hit |
+| Slot | Paper | Tier | n_bib | n_refs | n_any_hit |
 |---|---|---|---|---|---|
-| test | `2602.11395` | khó | 27 | 37 | 20 |
-| valid | `2602.12886` | vừa | 37 | 25 | 21 |
-| train1 | `2602.11055` | dễ | 63 | 23 | 23 |
-| train2 | `2602.10677` | vừa | 37 | 26 | 21 |
-| train3 | `2602.11244` | khó | 55 | 77 | 48 |
-| Dự phòng | `2602.11694` (khó, **13**), `2602.14763` (khó, 21), `2602.10645` (vừa, 44), `2602.14214` (dễ, 25) | | | | |
+| test | `2602.11395` | hard | 27 | 37 | 20 |
+| valid | `2602.12886` | medium | 37 | 25 | 21 |
+| train1 | `2602.11055` | easy | 63 | 23 | 23 |
+| train2 | `2602.10677` | medium | 37 | 26 | 21 |
+| train3 | `2602.11244` | hard | 55 | 77 | 48 |
+| Reserve | `2602.11694` (hard, **13**), `2602.14763` (hard, 21), `2602.10645` (medium, 44), `2602.14214` (easy, 25) | | | | |
 
-**24127534 (2512)** — tổng ước lượng 147
+**24127534 (2512)** — estimated total 147
 
-| Ô | Bài | Tầng | n_bib | n_refs | n_any_hit |
+| Slot | Paper | Tier | n_bib | n_refs | n_any_hit |
 |---|---|---|---|---|---|
-| test | `2512.19910` | khó | 120 | 31 | **17** |
-| valid | `2512.21432` | vừa | 53 | 44 | 37 |
-| train1 | `2512.22854` | dễ | 47 | 45 | 45 |
-| train2 | `2512.21582` | vừa | 49 | 33 | 28 |
-| train3 | `2512.19906` | khó | 62 | 30 | 20 |
-| Dự phòng | `2512.21255` (khó, 26), `2512.19916` (khó, 23), `2512.19239` (vừa, 39), `2512.19848` (dễ, 26) | | | | |
+| test | `2512.19910` | hard | 120 | 31 | **17** |
+| valid | `2512.21432` | medium | 53 | 44 | 37 |
+| train1 | `2512.22854` | easy | 47 | 45 | 45 |
+| train2 | `2512.21582` | medium | 49 | 33 | 28 |
+| train3 | `2512.19906` | hard | 62 | 30 | 20 |
+| Reserve | `2512.21255` (hard, 26), `2512.19916` (hard, 23), `2512.19239` (medium, 39), `2512.19848` (easy, 26) | | | | |
 
-##### Phân vùng gộp cả nhóm
+#### Combined Group Partitions
 
-| | Thủ công | Tự động |
+| Partition | Manual | Automatic |
 |---|---|---|
-| Test | 4 (1 mỗi người, tầng khó) | 4 (1 mỗi người) |
-| Valid | 4 (1 mỗi người, tầng vừa) | 4 (1 mỗi người) |
-| Train | 12 | 1.992 |
+| Test | Four (one per member, hard tier) | Four (one per member) |
+| Validation | Four (one per member, medium tier) | Four (one per member) |
+| Training | 12 | 1,992 |
 
-Bài tự động vào test/valid được chọn có `n_any_hit ≥ 20` để MRR@5 có đủ cặp để đo.
+Automatic test/validation papers were selected with `n_any_hit ≥ 20` to provide enough pairs for MRR@5 evaluation.
 
----
+### 5. Responsibilities and Handover
 
-#### 5. Bàn giao theo người
+Dependency order:
 
-Thứ tự phụ thuộc:
-
-```
-selection.csv (xong)
+```text
+selection.csv (complete)
    |
-   +--> label_tool / label_auto (Khôi) --> labels.csv --+
-   |                                                    |
-   +--> pairs / features (Ngọc) ------------------------+--> train / evaluate (Tạo) --> predictions
-   |                                                                                        |
-   +--> build_dataset / validate (Vinh) ----------------------------------------------------+--> upload HF
+   +--> label_tool / label_auto (Khoi) --> labels.csv --+
+   |                                                   |
+   +--> pairs / features (Ngoc) -----------------------+--> train / evaluate (Tao) --> predictions
+   |                                                                                       |
+   +--> build_dataset / validate (Vinh) ---------------------------------------------------+--> upload HF
 ```
 
-| Người | Công việc (theo bảng phân công) | Làm được ngay? | Đầu vào | Đầu ra |
+| Member | Assigned work | Can start immediately? | Input | Output |
 |---|---|---|---|---|
-| **Khôi** (24127192) | `label_tool.py`: công cụ duyệt từng reference arXiv, gợi ý 5–10 entry gần nhất, cảnh báo một entry gán hai reference | **Có**, và đây là đường găng vì mọi người phải chờ công cụ này để gán nhãn thủ công | `selection.csv`, `bibtex`, `references` | công cụ + `labels_manual.csv` |
-| | `label_auto.py`: matcher bằng regex arXiv ID và so khớp tiêu đề/tác giả/năm, gán nhãn 500 bài mỗi người | **Có** | `selection.csv` (dòng `auto`), `bibtex`, `references` | `labels_auto.csv` |
-| | Đo độ chính xác của matcher trên bài thủ công | Chờ nhãn thủ công | `labels_manual.csv`, kết quả matcher | bảng chính xác |
-| **Ngọc** (24127465) | `text_clean.py`, `pairs.py`: chuẩn hóa văn bản, tạo bảng cặp (entry, reference) cho từng bài | **Có**, không cần nhãn | `bibtex`, `references` | bảng cặp `m × n` |
-| | `features.py`: đặc trưng tiêu đề, tác giả, năm, arXiv ID, đặc trưng tương đối trong nhóm | **Có**, không cần nhãn | bảng cặp | bảng đặc trưng |
-| | Biểu đồ phân tích cho poster | Chờ | các bảng trên | hình |
-| **Tạo** (24127534) | `evaluate.py`: hàm MRR@5 (viết và kiểm tra trên dữ liệu giả) | **Có** | quy tắc MRR@5 trong mục 3 | hàm + test |
-| | `train.py`: baseline và LightGBM xếp hạng, bảng loại bỏ đặc trưng, phân tích lỗi | Chờ bảng đặc trưng và nhãn | đặc trưng, `labels_*.csv`, `selection.csv` | mô hình, báo cáo |
-| | `predict.py`: sinh `predictions` | Chờ mô hình | mô hình, `selection.csv` | bảng `predictions` |
-| **Vinh** (24127262) | `build_dataset.py`: lọc 5 bảng theo ID range từng người, ghi shard Parquet | **Có** | bảng M2 gộp, bảng M1 | 5 bảng cho mỗi range |
-| | `validate_dataset.py`: kiểm tra schema, số dòng, ID | **Có** | các bảng trên | báo cáo kiểm tra |
-| | `upload_hf.py`, dataset card, README, poster | Chờ `predictions` | 6 bảng, tài khoản HF | link dataset |
+| **Khoi** (24127192) | `label_tool.py`: browse arXiv references, suggest 5–10 entries, warn when an entry is assigned to two references | **Yes**; this is the critical path for group manual labelling | `selection.csv`, `bibtex`, `references` | Tool and `labels_manual.csv` |
+| | `label_auto.py`: arXiv-ID regex and title/author/year matching for 500 papers per member | **Yes** | Automatic selection rows, `bibtex`, `references` | `labels_auto.csv` |
+| | Measure matcher accuracy on manual papers | Wait for manual labels | Manual labels and matcher output | Accuracy tables |
+| **Ngoc** (24127465) | `text_clean.py`, `pairs.py`: normalize text and construct per-paper entry/reference pairs | **Yes**; labels are unnecessary | `bibtex`, `references` | `m × n` pair table |
+| | `features.py`: title, author, year, arXiv-ID, and within-group relative features | **Yes**; labels are unnecessary | Pair table | Feature table |
+| | Analysis figures for the poster | Wait | Tables above | Figures |
+| **Tao** (24127534) | `evaluate.py`: implement MRR@5 and test on synthetic data | **Yes** | MRR@5 rules in section 3 | Function and tests |
+| | `train.py`: baselines, LightGBM ranking, feature ablation, and error analysis | Wait for features and labels | Features, `labels_*.csv`, `selection.csv` | Models and reports |
+| | `predict.py`: generate predictions | Wait for models | Models and selection | `predictions` table |
+| **Vinh** (24127262) | `build_dataset.py`: filter five tables by each member's range and write Parquet shards | **Yes** | Combined M2 and M1 tables | Five tables per range |
+| | `validate_dataset.py`: check schemas, counts, and IDs | **Yes** | Tables above | Validation report |
+| | `upload_hf.py`, dataset card, README, and poster | Wait for predictions | Six tables and HF account | Dataset links |
 
-Nếu một người đảm nhận hai vai trò (ví dụ Vinh và Ngọc), người đó vẫn phải gán nhãn tay **5 bài trong mỗi ID range** (tức 10 bài), vì đề yêu cầu mỗi người gán trong ID range của mình. Điều này nên xác nhận lại với giảng viên.
+If one person takes two roles (for example Vinh and Ngoc), the original guide calls for five manually labelled papers
+per ID range (ten papers total), because the assignment is defined by each member's range. Confirm this interpretation with the instructor.
 
-##### Định dạng file trao đổi giữa các bước **(đề xuất)**
+#### Exchange Formats **(Proposal)**
 
-Để các module khớp nhau, đề xuất thống nhất:
+Agree on these formats so modules can interoperate.
 
-**`labels.csv`** (gộp thủ công và tự động, mỗi dòng là một entry đã gán)
+**`labels.csv`** combines manual and automatic labels, one labelled entry per row:
 
-| Cột | Ý nghĩa |
+| Column | Meaning |
 |---|---|
-| `arxiv_id` | Bài chứa entry |
-| `citation_key` | Key của entry trong bảng `bibtex` |
-| `groundtruth_arxiv_id` | arXiv ID reference đã khớp; không rỗng trong labels. Entry chưa khớp không xuất hiện trong labels |
-| `label_source` | `manual` hoặc `auto` |
+| `arxiv_id` | Paper containing the entry |
+| `citation_key` | Entry key in `bibtex` |
+| `groundtruth_arxiv_id` | Matched reference's arXiv ID; nonempty in matching labels. Unmatched entries are omitted |
+| `label_source` | `manual` or `auto` |
 
-Các cột `arxiv_id`, `citation_key`, `groundtruth_arxiv_id` trùng với bảng `predictions` của đề, nên có thể nối trực tiếp.
+`arxiv_id`, `citation_key`, and `groundtruth_arxiv_id` match the assignment's `predictions` columns for direct joins.
 
-**`pairs`**: mỗi dòng là một cặp (entry, reference) của cùng một bài, khóa `(arxiv_id, citation_key, ref_arxiv_id)`. Đặc trưng nối vào bằng khóa này.
+**`pairs`** contains one entry/reference pair from the same paper per row, keyed by
+`(arxiv_id, citation_key, ref_arxiv_id)`. Join features on that key.
 
-**Bảng `predictions`** (theo đề): `arxiv_id`, `partition` (`train`/`valid`/`test`), `citation_key`, `groundtruth_arxiv_id` (có thể rỗng), `cand_1` … `cand_5` (có thể rỗng). Chỉ chứa các bài thật sự dùng trong train/valid/test. Bài dự phòng chưa được thế chỗ và bài `manual_dropped` **không** đưa vào.
+**`predictions`**, as specified by the assignment, contains `arxiv_id`, `partition` (`train`/`valid`/`test`),
+`citation_key`, nullable `groundtruth_arxiv_id`, and nullable `cand_1` … `cand_5`.
+Include only papers actually used for training/validation/testing; unused reserves and `manual_dropped` papers are excluded.
 
----
+### 6. Manual Labelling Procedure
 
-#### 6. Quy trình gán nhãn thủ công
-
-1. Mở danh sách 5 bài `manual` của mình trong `selection.csv` (mục 4).
-2. **Gán các bài rủi ro trước** để còn kịp thay: những bài có `n_any_hit` ≤ 20 (xem bảng ở mục 4), đặc biệt bài test.
-3. Với mỗi bài, duyệt từng reference arXiv và chọn entry bibtex tương ứng. Một entry chỉ khớp với một reference. Nhiều entry cùng trỏ về một reference (do bibliography lặp) vẫn hợp lệ.
-4. Nếu bài gán xong **chưa đủ 20 cặp**, thay bằng bài dự phòng cùng người và **cùng tầng** (ưu tiên):
+1. Open your five active `manual` papers in `selection.csv` (section 4).
+2. **Label high-risk papers first** so replacements remain possible: prioritize papers with `n_any_hit ≤ 20`, especially test papers.
+3. For each arXiv reference, select the corresponding BibTeX entry. An entry matches at most one reference;
+   multiple duplicate bibliography entries may legitimately match the same reference.
+4. If a completed paper has **fewer than 20 pairs**, replace it with a reserve paper from the same owner and preferably the **same tier**:
 
 ```powershell
-python split.py --out-dir m3_selection_v3 --replace <bài_không_đủ> <bài_dự_phòng>
+python split.py --out-dir m3_selection_v3 --replace <insufficient_paper> <reserve_paper>
 ```
 
-Bài dự phòng thừa hưởng đúng `partition` và `slot` của bài bị thay. Mỗi lần thay được ghi vào `selection_log.json`. Cập nhật `selection.csv` mới cho cả nhóm sau mỗi lần thay.
+The reserve inherits the original paper's `partition` and `slot`. Every replacement is recorded in `selection_log.json`.
+Share the updated `selection.csv` with the whole group after each replacement.
 
-5. Khi đủ, kiểm tra: mỗi bài ≥ 20 cặp, tổng ≥ 100 cặp mỗi người.
+5. Verify at least 20 pairs per paper and at least 100 per member.
 
-Lưu ý rủi ro đã biết:
+Known risks:
 
-- `2512.19910` (test, Tạo) chỉ có ước lượng 17 cặp, cần tìm thêm cặp khớp mờ; nếu không đủ thì thay bằng `2512.19916` hoặc `2512.21255`.
-- Một số bài sát ngưỡng (đúng 20): `2606.04623`, `2606.04955`, `2602.11395`, `2512.19906`.
-- Dự phòng `2605.04816` (ước lượng 19) và `2602.11694` (ước lượng 13) có thể không đủ 20 cặp, nên cân nhắc khi thế chỗ.
-- Công gán không đều: Vinh xem khoảng 382 entry (có bài 123 entry), Tạo khoảng 331, Khôi 243, Ngọc 219.
+- `2512.19910` (Tao's test paper) has only 17 estimated pairs. Find additional fuzzy matches or replace it with `2512.19916` or `2512.21255`.
+- Papers exactly at the estimated threshold include `2606.04623`, `2606.04955`, `2602.11395`, and `2512.19906`.
+- Reserves `2605.04816` (19 estimated pairs) and `2602.11694` (13) may not reach 20 pairs.
+- Workload is uneven: approximately 382 entries for Vinh (including a 123-entry paper), 331 for Tao, 243 for Khoi, and 219 for Ngoc.
 
----
+### 7. Models and Evaluation
 
-#### 7. Mô hình và đánh giá
+- Compare each BibTeX entry only with references from **the same paper**, forming its `m × n` matrix.
+- Return the five best candidates. Entry reciprocal rank is `1/rank` when the correct reference appears in the top five,
+  otherwise zero. Exclude entries without a matching reference. MRR@5 averages over labelled test entries.
+- Report manual-test and automatic-test MRR@5 **separately** to expose possible rule-induced label bias.
+  Q&A item 4 requires the labelling matcher to be separate from the trained model; automatic test labels do not inherently imply circular evaluation.
+- The manual test set has only four papers, approximately 120 estimated pairs, so its MRR@5 may be noisy; state this limitation.
+- `ratio` measures regex difficulty, which may differ from difficulty for title/author features. Draw conclusions only after running baselines.
+- The assignment allows external models (LLMs or pretrained models) within Colab CPU limits, but grades them separately from traditional ML methods.
 
-- Mỗi entry bibtex chỉ được so với các reference của **cùng bài** (ma trận `m × n`).
-- Mô hình trả về 5 ứng viên tốt nhất. MRR@5 của một entry là `1/hạng` nếu reference đúng nằm trong top 5, ngược lại bằng 0; entry không có reference đúng thì không tính. MRR@5 là trung bình trên các entry có nhãn của tập test.
-- Báo cáo **tách riêng** MRR@5 của test thủ công và test tự động. Lý do: nhãn tự động có thể thiên lệch theo quy tắc matcher. Theo QnA STT 4, matcher tạo nhãn phải tách khỏi model huấn luyện; không mặc nhiên coi test tự động là circular evaluation.
-- Test thủ công chỉ có 4 bài (khoảng 120 cặp ước lượng), nên MRR@5 có độ nhiễu lớn. Nên ghi rõ trong báo cáo.
-- Độ khó đo bằng `ratio` là độ khó đối với regex, chưa chắc là độ khó đối với mô hình có đặc trưng tiêu đề và tác giả. Kết luận độ khó thật chỉ có sau khi chạy baseline.
-- Đề cho phép dùng mô hình ngoài (LLM, pretrained) trong giới hạn Colab CPU, nhưng chấm tách khỏi các phương pháp ML truyền thống.
+### 7b. Known Data Limitations
 
----
+- `bibtex` contains 31,914 entries missing titles and 34,909 missing authors (approximately 3.5% and 3.9%), affecting those features.
+- There are 118,168 unresolved `(paper, version, key)` citation tuples.
+- Seventy-four key-conflict papers were excluded, as were four papers with `timeout`/`no_root` versions.
+- These are missing-field/quality counts, not parser accuracy measurements.
 
-#### 7b. Giới hạn đã biết của dữ liệu
+### 8. Submission
 
-- 31.914 entry thiếu title và 34.909 entry thiếu authors trong bảng `bibtex` (khoảng 3,5% và 3,9%), ảnh hưởng đặc trưng tiêu đề và tác giả.
-- 118.168 cặp (bài, version, key) trích dẫn chưa phân giải được.
-- 74 bài có key mâu thuẫn đã bị loại; 4 bài có version `timeout`/`no_root` cũng bị loại khỏi pool.
-- Các con số này là tỷ lệ trường bị thiếu, không phải độ chính xác của parser.
+#### Hugging Face: One Dataset per Member's ID Range
 
----
+Provide six sharded Parquet tables without nested objects or JSON blobs:
 
-#### 8. Nộp bài
-
-##### Hugging Face dataset (mỗi người một dataset, theo ID range của mình)
-
-Sáu bảng, dạng sharded Parquet, không dùng đối tượng lồng nhau hay JSON blob:
-
-| Bảng | Nguồn | Cách làm |
+| Table | Source | Procedure |
 |---|---|---|
-| `papers`, `references` | M1 (`m1_tables/`) | Kiểm tra `arxiv_id` nằm trong range, rồi dùng |
-| `elements`, `hierarchy`, `bibtex` | M2 gộp (`m2_full_v5`) | **Lọc theo `arxiv_id` trong range** rồi ghi shard mới |
-| `predictions` | Bước mô hình | Chỉ các bài dùng trong train/valid/test của range đó |
+| `papers`, `references` | M1 (`m1_tables/`) | Check that `arxiv_id` is within the assigned range |
+| `elements`, `hierarchy`, `bibtex` | Combined M2 (`m2_full_v5`) | **Filter by `arxiv_id` range** and write new shards |
+| `predictions` | Modelling step | Include only train/validation/test papers from that range |
 
-**Không chạy lại M2 cho từng range.** Output M2 của mỗi bài không phụ thuộc bài khác, nên lọc từ bản chung là đúng. Không copy shard gốc, vì shard gốc được cắt theo 250 bài, không theo range, nên lẫn bài của nhiều người.
+**Do not rerun M2 per range.** Per-paper M2 outputs are independent, so filtering the combined export is valid.
+Do not copy original shards: they were split every 250 papers and may mix members' ranges.
 
-Kiểm tra sau khi lọc:
+After filtering, check:
 
-- Tổng số dòng của 4 range bằng bản chung: `elements` 9.913.475, `hierarchy` 13.309.173, `bibtex` 904.091.
-- `arxiv_id` nhỏ nhất và lớn nhất mỗi bảng đúng với range.
-- Mỗi range đủ 5.000 `arxiv_id`.
+- Counts across all four ranges sum to the combined totals: 9,913,475 `elements`, 13,309,173 `hierarchy`, and 904,091 `bibtex` rows.
+- Each table's minimum and maximum `arxiv_id` respect the assigned range.
+- Each range contains all 5,000 assigned `arxiv_id` values.
 
-Dataset card (`README.md`) cần ghi: commit M2 `29a14fd` và `parser_sha256`, commit/seed của `split.py`, giới hạn đã biết ở mục 7b, ghi chú về 74 bài có key `...__candidate`.
+The dataset card (`README.md`) must record M2 commit `29a14fd`, `parser_sha256`, the split commit/seed,
+the limitations in section 7b, and the 74 papers with `...__candidate` keys.
 
-##### GitHub (1 repo chung)
+#### GitHub: One Shared Repository
 
-Chỉ code (`modules/`), `requirements.txt`, `README.md`. Không có dữ liệu. `selection.csv` là danh sách ID nhỏ, nên chia sẻ qua Drive hoặc commit tùy nhóm thống nhất, còn `candidates.csv` thì không đưa lên Git.
+The original submission guide calls for source code (`modules/`), `requirements.txt`, and `README.md`, without datasets.
+`selection.csv` is a small ID list that may be shared on Drive or committed by team agreement;
+`candidates.csv` is excluded from the intended submission under that guide.
 
-##### Poster
+#### Poster
 
-1 file `.pptx`, 1 trang, A2 dọc. Nội dung: đặc trưng, kiến trúc mô hình, kết quả MRR@5, số liệu nổi bật của pipeline M2 và M3.
+Submit one `.pptx` file containing one portrait A2 page: features, model architecture, MRR@5 results,
+and notable M2/M3 pipeline statistics.
+
+### 9. Checklist
+
+**Immediate actions for the data owner**
+
+- [ ] Rename and preserve the v3 `selection.csv` and `selection_meta.json`.
+- [ ] Share M2 `m2_full_v5`, `m3_selection_v3`, and `m1_tables` Drive folders with the group.
+- [ ] Share this guide and confirm the status of `label_tool.py` with Khoi.
+
+**Data and code**
+
+- [ ] Verify `candidates.csv` and `selection.csv` against `candidates_sha256` in `selection_meta.json`.
+- [ ] Ensure everyone uses M2 `m2_full_v5` (commit `29a14fd`).
+- [ ] Do not regenerate the selection after sharing it.
+
+**Labelling**
+
+- [ ] At least 20 manual pairs per paper and 100 per member.
+- [ ] Replace insufficient papers with reserves and update `selection_log.json`.
+- [ ] Generate automatic labels for 500 papers per member.
+
+**Models and submission**
+
+- [ ] Provide train/validation/test predictions with `cand_1`–`cand_5`.
+- [ ] Validate all six tables for each range with `validate_dataset.py`.
+- [ ] Each member uploads a dataset and submits its public link.
+- [ ] Prepare the portrait A2 poster.
+
+### 10. Khoi's Handover Update — November 22, 2026
+
+- Manual and automatic labelling CLIs were available; usage is preserved in the Labelling Module section below.
+- `modules/check_labels.py` validates labels against selection and source data, reports matcher precision/recall/coverage/accuracy
+  by owner and partition, and merges valid labels into `labels.csv`. This is Khoi's matcher evaluation;
+  it does not replace Tao's model MRR@5 evaluation in `evaluate.py`.
+- The manual tool prioritizes risky papers, supports `clear:KEY`, warns on reassignment, and saves after every choice.
+- Khoi's five manual papers, 500 automatic papers per member, and accuracy on real labels were not complete;
+  M1/M2 data and manual labels were unavailable in the repository. Synthetic tests cannot substitute for these deliverables.
+- Drive sharing/access and Hugging Face upload were unconfirmed; steps requiring data, accounts, and models remained incomplete.
+- This update did not regenerate `split.py` output, replace papers, or edit the selection.
+
+### 11. Clarifications from the TA Q&A — November 22, 2026
+
+Recorded source: [Milestone 3 Q&A, item 4](https://docs.google.com/spreadsheets/d/1D9JuNExdR3Mh0_8G1thL2p-7fMevDy7uOMPlnh_p51Q/edit#gid=1061532440).
+
+- Labels are discovered entry/reference matches. Not every entry must be labelled; unmatched entries do not become negatives.
+  The FINALIZE operation that generated empty labels was removed.
+- Manual/automatic matching labels contain matched pairs only; abstentions belong in separate audits.
+- Automatic checks distinguish papers processed from papers containing accepted pairs. Papers without pairs leave the handover incomplete;
+  do not silently edit the selection or rerun splitting to compensate.
+- Manual papers must not enter automatic-label generation. Matcher diagnostics on manual pairs are for measurement only;
+  do not replace human labels or feed those diagnostic predictions into training.
+- Compute MRR@5 on matching pairs only. State the scope of precision/coverage measured on known manual pairs;
+  do not count unlabelled entries as true negatives.
+- The automatic labeller uses predefined rules and is separate from the model trained on labels. Automatic test labels alone
+  do not imply circular evaluation. Separate manual/automatic results still help identify rule-induced bias.
+- The prediction schema permits nulls; do not interpret them as negatives. If there are fewer than five references,
+  missing `cand_*` values may be null. Candidates must belong to the same paper.
+- Masking IDs/URLs/DOIs is an auxiliary analysis alongside the main results required by the assignment.
 
 ---
 
-#### 9. Checklist
+## Consolidated Labelling Module Guide
 
-**Việc cần làm ngay (người giữ dữ liệu)**
-- [ ] Đổi tên và lưu `selection.csv`, `selection_meta.json` của v3
-- [ ] Chia sẻ thư mục Drive (M2 `m2_full_v5`, `m3_selection_v3`, `m1_tables`) cho cả nhóm
-- [ ] Gửi tài liệu này cho cả nhóm, xác nhận trạng thái `label_tool.py` với Khôi
+This guide incorporates the recorded feedback in the [M3 TA Q&A](https://docs.google.com/spreadsheets/d/1D9JuNExdR3Mh0_8G1thL2p-7fMevDy7uOMPlnh_p51Q/edit#gid=1061532440).
 
-**Dữ liệu và code**
-- [ ] `candidates.csv` và `selection.csv` khớp `candidates_sha256` trong `selection_meta.json`
-- [ ] Mọi người dùng cùng bản M2 `m2_full_v5` (commit `29a14fd`)
-- [ ] Không ai chạy lại `split.py` sau khi đã chia sẻ
+Do not regenerate `split.py` output. Use the finalized `selection.csv`; these tools do not modify selection,
+metadata, or source datasets. Paths below are examples to replace with actual locations.
+Use only the verified M2 `m2_full_v5` export, not older per-range exports.
 
-**Gán nhãn**
-- [ ] Mỗi bài thủ công đạt ≥ 20 cặp, mỗi người ≥ 100 cặp
-- [ ] Bài không đạt đã được thay bằng dự phòng, `selection_log.json` đã cập nhật
-- [ ] Nhãn tự động cho 500 bài mỗi người đã sinh
-
-**Mô hình và nộp**
-- [ ] `predictions` đủ train/valid/test, có `cand_1`–`cand_5`
-- [ ] 6 bảng của mỗi range qua `validate_dataset.py`
-- [ ] Mỗi người upload dataset và dán link công khai
-- [ ] Poster A2 dọc
-
-
-#### 10. Cập nhật bàn giao phần Khôi (22/11/2026)
-
-- Đã có công cụ CLI gán thủ công và tự động; cách chạy tại `M3_LABELLING.md`.
-- Đã có `modules/check_labels.py`: kiểm tra nhãn theo selection và dữ liệu nguồn,
-  xuất bảng precision/recall/coverage/accuracy của matcher theo owner/partition,
-  gộp nhãn hợp lệ thành `labels.csv`. Đây là đánh giá matcher của Khôi, không thay
-  thế `evaluate.py` MRR@5 của Tạo.
-- Công cụ thủ công ưu tiên bài rủi ro, hỗ trợ xóa nhãn sai bằng `clear:KEY`, cảnh
-  báo gán lại và lưu sau mỗi lựa chọn.
-- Chưa hoàn tất gán tay 5 bài của Khôi, sinh nhãn tự động 500 bài/người và đo độ
-  chính xác trên nhãn thật: repo hiện chưa có dữ liệu M1/M2 hoặc nhãn thủ công.
-  Không dùng kết quả kiểm thử giả thay cho các sản phẩm này.
-- Chưa xác nhận/chia sẻ Drive, chưa upload Hugging Face; các bước cần dữ liệu,
-  tài khoản và kết quả mô hình vẫn giữ trạng thái chưa hoàn tất.
-- Không chạy lại `split.py`, không thay bài hoặc sửa selection trong lần cập nhật này.
-
-
-#### 11. Hiệu chỉnh theo QnA TA (22/11/2026)
-
-Nguồn: [trang Milestone 3, STT 4](https://docs.google.com/spreadsheets/d/1D9JuNExdR3Mh0_8G1thL2p-7fMevDy7uOMPlnh_p51Q/edit#gid=1061532440).
-
-- Nhãn là cặp entry–reference tìm được; không bắt buộc gán mọi entry và không
-  tạo nhãn âm cho entry chưa khớp. Module đã bỏ FINALIZE sinh nhãn rỗng.
-- Labels manual/auto chỉ chứa cặp khớp; abstention nằm trong audit riêng.
-- Kiểm tra auto tách số bài xử lý và số bài có cặp; bài không có cặp khiến bàn
-  giao chưa đạt. Không tự sửa selection hoặc chạy lại split để bù bài.
-- Bài manual không được đưa vào pipeline sinh nhãn auto. Chẩn đoán matcher trên
-  cặp manual chỉ để đo, không dùng output đó thay nhãn người hoặc đưa vào train.
-- MRR@5 chỉ tính trên cặp matching; precision/coverage matcher đo trên tập cặp
-  manual đã biết phải ghi rõ phạm vi. Không tính true negative từ entry chưa gán.
-- Thuật toán gán nhãn auto là quy tắc định trước, tách khỏi model học từ nhãn;
-  không kết luận có circular evaluation chỉ vì test có nhãn auto. Báo cáo riêng
-  manual/auto vẫn hữu ích để nhận diện thiên lệch nhãn quy tắc.
-- Schema predictions có thể có null theo đề; không suy diễn null thành sample
-  âm. Dưới 5 references thì cand_* thiếu được null, ứng viên phải thuộc cùng bài.
-- Kết quả che ID/URL/DOI chỉ là phân tích phụ bên cạnh kết quả chính theo đề.
-
-
----
-
-## Nội dung hợp nhất: M3_LABELLING.md
-
-### Labelling Module
-
-Áp dụng phản hồi TA tại [QnA M3](https://docs.google.com/spreadsheets/d/1D9JuNExdR3Mh0_8G1thL2p-7fMevDy7uOMPlnh_p51Q/edit#gid=1061532440)
-
-Không chạy lại `split.py`. Dùng `selection.csv` đã chốt; công cụ không sửa selection,
-meta hay dữ liệu nguồn. Các đường dẫn dưới đây là ví dụ, thay bằng dữ liệu thực tế.
-Chỉ dùng M2 `m2_full_v5` đã xác minh; không dùng các bản range cũ.
-
-Cài dependencies đã có trong `requirements.txt` (pyarrow cho Parquet).
-Chạy từ root repo, Python 3.10+. SQLite và matcher dùng thư viện chuẩn.
-Chuẩn bị thư mục output riêng trong repo (ví dụ `work_m3/`, không commit).
-Nguồn M1 có thể truyền nhiều thư mục/file để đọc cả bốn range.
+Dependencies are included in `requirements.txt` (PyArrow handles Parquet). Run from the repository root with Python 3.10+.
+SQLite and matcher utilities use the standard library. Create a separate output directory such as `work_m3/` and do not commit it.
+Multiple M1 directories/files may be supplied to cover all four ranges.
 
 ```bash
 mkdir -p work_m3
@@ -1073,275 +1077,227 @@ python modules/label_tool.py --selection modules/tools/m3_selection/selection.cs
 python modules/label_auto.py --selection modules/tools/m3_selection/selection.csv --owner 24127192 --bibtex DATA/exports/tables/bibtex --references DATA/m1_tables/references.parquet --cache work_m3/index.sqlite --output work_m3/labels_auto.csv
 ```
 
-Bỏ `--owner` để xử lý cả nhóm. Các cột ID luôn được đọc dạng chuỗi.
-Hỗ trợ Parquet shards hoặc CSV có đúng schema M1/M2; authors trong CSV là JSON list.
-Không đọc các bảng elements/hierarchy. Cache SQLite có chỉ mục theo bài; đọc input
-batch 8192 dòng, tái sử dụng khi đường dẫn/kích thước/mtime không đổi. Thay dữ liệu
-mà giữ nguyên cả kích thước và mtime thì cần dùng cache mới. Duplicate có metadata
-mâu thuẫn sẽ báo lỗi thay vì âm thầm chọn một dòng.
+Omit `--owner` to process the whole group. IDs are always read as strings.
+Inputs may be Parquet shards or CSV files with the M1/M2 schemas; CSV author fields must be JSON lists.
+The tools do not read `elements` or `hierarchy`. A paper-indexed SQLite cache reads inputs in batches of 8,192 rows
+and is reused when paths, sizes, and modification times are unchanged. If content changes while both size and mtime
+remain the same, use a new cache. Duplicate records with conflicting metadata raise an error rather than silently selecting a row.
 
-#### Công cụ và thư viện được sử dụng
+### Tools and Libraries
 
-Bộ công cụ gán nhãn được viết riêng cho M3 bằng Python, chạy trong terminal.
-Người gán nhãn quyết định nhãn thủ công; điểm gợi ý chỉ hỗ trợ tìm entry phù hợp.
+The M3 labelling tools are custom Python terminal applications. Human annotators decide manual labels;
+suggestion scores only help locate plausible entries.
 
-| Thành phần | Vai trò |
+| Component | Role |
 |---|---|
-| `modules/label_tool.py` | Giao diện dòng lệnh để duyệt reference, chọn entry, kiểm tra gán lại và lưu nhãn thủ công. |
-| `modules/label_auto.py` | Sinh nhãn tự động cho danh sách đã chọn, xuất nhãn và file audit để rà soát. |
-| `modules/m3/labelling.py` | Logic dùng chung: đọc dữ liệu, lọc selection, lập chỉ mục, chuẩn hóa, tính điểm và ghi CSV. |
-| `pyarrow.dataset` | Đọc các shard Parquet M1/M2 theo batch; đây là thư viện bên ngoài cần cài. |
-| `sqlite3` | Lưu chỉ mục dữ liệu cục bộ theo loại bảng, bài và citation key/reference ID. |
-| `re`, `unicodedata` | Trích arXiv ID; chuẩn hóa Unicode NFKD, chữ hoa/thường, lệnh LaTeX và dấu phân cách. |
-| `difflib.SequenceMatcher` | Tính độ tương tự chuỗi tiêu đề, với `autojunk=False`. |
-| `csv`, `json`, `hashlib`, `pathlib` | Đọc/ghi dữ liệu, tạo fingerprint cache và quản lý đường dẫn. |
-| `unittest` | Kiểm thử logic matcher và khả năng lập chỉ mục dữ liệu giả. |
+| `modules/label_tool.py` | Browse references, select entries, validate reassignments, and save manual labels |
+| `modules/label_auto.py` | Generate labels for selected automatic papers and export labels plus review audits |
+| `modules/m3/labelling.py` | Shared reading, selection, indexing, normalization, scoring, and CSV writing |
+| `pyarrow.dataset` | Read M1/M2 Parquet shards in batches; an external dependency |
+| `sqlite3` | Maintain a local index by table kind, paper, and citation key/reference ID |
+| `re`, `unicodedata` | Extract arXiv IDs and normalize Unicode NFKD, case, LaTeX commands, and separators |
+| `difflib.SequenceMatcher` | Compute title-string similarity with `autojunk=False` |
+| `csv`, `json`, `hashlib`, `pathlib` | Read/write data, fingerprint caches, and manage paths |
+| `unittest` | Test matcher logic and indexing with synthetic data |
 
-Ngoài PyArrow, các thư viện trên thuộc thư viện chuẩn Python. Matcher hiện tại
-là phương pháp dựa trên quy tắc; chưa sử dụng LLM, embedding, dịch vụ gán nhãn
-bên ngoài hoặc mô hình học máy đã huấn luyện.
+Except for PyArrow, these libraries are part of Python's standard library. The labelling matcher is rule-based;
+it does not use LLMs, embeddings, external labelling services, or a trained machine-learning model.
 
-##### Cách tính điểm gợi ý và chọn nhãn
+#### Suggestion Scores and Label Acceptance
 
-Với mỗi cặp entry–reference của cùng bài, matcher thực hiện:
+For each entry/reference pair within one paper:
 
-1. Trích ID từ `url`, `doi`, `title`, `citation_key` của entry, so với
-   `ref_arxiv_id`. Một ID duy nhất khớp được điểm 1 và được nhận nhãn tự động.
-   Nếu entry có ID nhưng không khớp, không dùng so khớp mờ để ghi đè tín hiệu đó.
-2. Nếu entry không có ID, tính điểm metadata:
+1. Extract IDs from the entry's `url`, `doi`, `title`, and `citation_key`, and compare them with `ref_arxiv_id`.
+   A unique matching ID receives score 1 and is accepted automatically. If an entry contains an ID that does not match,
+   fuzzy metadata matching does not override that evidence.
+2. If the entry has no ID, compute:
 
    `score = 0.85 × max(Jaccard_title, SequenceMatcher_title) + 0.10 × author_overlap + 0.05 × year_ok`
 
-   `Jaccard_title` là tỷ lệ giao/hợp của tập token tiêu đề. `author_overlap`
-   là số họ tác giả chung chia cho số họ của phía ít tác giả hơn (mẫu số tối
-   thiểu 1); họ được xấp xỉ bằng token cuối của tên đã chuẩn hóa. `year_ok`
-   bằng 1 nếu năm entry và năm trong `ref_submission_date` lệch không quá 1.
-3. Nhận nhãn metadata chỉ khi tiêu đề entry có ít nhất 4 token khác nhau,
-   tiêu đề chuẩn hóa trùng hệt hoặc độ tương tự chuỗi đạt 0.94, có họ tác giả
-   chung và năm phù hợp. Đồng thời điểm phải đạt `--threshold` (mặc định 0.94)
-   và hơn ứng viên thứ hai ít nhất `--margin` (mặc định 0.04).
+   `Jaccard_title` is title-token intersection divided by union. `author_overlap` is the shared-surname count divided
+   by the smaller surname-set size, with denominator at least one. Surnames are approximated by the last token of normalized names.
+   `year_ok` is 1 when the entry year differs from the year in `ref_submission_date` by at most one.
+3. Accept a metadata match only if the entry title has at least four distinct tokens; normalized titles match exactly
+   or string similarity reaches 0.94; authors share a surname; and years agree within the tolerance.
+   The score must also meet `--threshold` (default 0.94) and exceed the runner-up by at least `--margin` (default 0.04).
 
-Công cụ thủ công xếp hạng entry cho từng reference bằng điểm trên, nhưng cho
-phép người dùng chọn bất kỳ citation key nào. Công cụ tự động xếp hạng reference
-cho từng entry và chỉ nhận kết quả khi thỏa điều kiện. Nhiều entry cùng khớp một
-reference là hợp lệ; một entry chỉ lưu một reference đúng.
+The manual tool ranks entries for each reference but lets the user choose any citation key.
+The automatic tool ranks references for each entry and accepts a result only when the conditions hold.
+Multiple entries may match one reference; an entry stores only one correct reference.
 
-So khớp họ bằng token cuối có thể sai với tên nhiều thành phần hoặc thứ tự tên
-khác nhau. Năm xuất bản và năm nộp arXiv cũng có thể lệch hơn một năm. Các trường
-hợp này cần rà soát thủ công; điểm cao chưa bảo đảm nhãn đúng.
+Last-token surname matching may fail for compound names or different name orders. Publication and arXiv submission years
+may differ by more than one year. Review these cases manually; a high score does not guarantee a correct label.
 
-##### File kết quả và các entry chưa khớp
+#### Output Files and Unmatched Entries
 
-| File | Nội dung |
+| File | Contents |
 |---|---|
-| `labels_manual.csv` | Chỉ các cặp khớp do người dùng xác nhận; entry chưa gán không xuất hiện. |
-| `labels_auto.csv` | Chỉ các cặp được matcher nhận; mọi groundtruth đều có giá trị. |
-| `labels_auto.csv.audit.csv` | Bốn cột nhãn, thêm `score` và `reason` của ứng viên đứng đầu để rà soát. |
-| `labels_auto.csv.papers.csv` | Số entry, cặp khớp, abstention và trạng thái từng bài được xử lý. |
-| `index.sqlite` | Cache cục bộ có thể tái tạo từ nguồn M1/M2, không phải sản phẩm nộp. |
+| `labels_manual.csv` | Human-confirmed matching pairs only; unlabelled entries are omitted |
+| `labels_auto.csv` | Matcher-accepted pairs only; every ground truth is populated |
+| `labels_auto.csv.audit.csv` | Four label columns plus the top candidate's `score` and `reason` for review |
+| `labels_auto.csv.papers.csv` | Entry counts, matched pairs, abstentions, and status per processed paper |
+| `index.sqlite` | Rebuildable local M1/M2 cache, not a submission artifact |
 
-Trong audit, `id` và `metadata` là nhãn được nhận; các lý do như
-`abstain_review`, `abstain_id_conflict`, `abstain_missing_title` biểu thị chưa
-nhận nhãn. Groundtruth rỗng chỉ xuất hiện trong audit để ghi nhận abstention,
-không đưa vào labels hoặc coi là bằng chứng không có reference đúng.
-Công cụ báo lỗi nếu bài cần xử lý thiếu bibtex hoặc references trong nguồn đầu vào.
+Audit reasons `id` and `metadata` indicate accepted labels. Reasons such as `abstain_review`, `abstain_id_conflict`,
+and `abstain_missing_title` indicate abstention. Empty ground truth appears only in the abstention audit;
+it is neither a label nor evidence that no correct reference exists.
+Missing BibTeX or reference data for a selected paper raises an error.
 
-#### Gán thủ công
+### Manual Labelling with `label_tool.py`
 
-Duyệt từng reference, hiện 5–10 gợi ý (`--top`), tiêu đề/tác giả/năm và nhãn đã gán.
-Nhập số (hoặc nhiều số cách nhau bởi dấu phẩy) hay `key:CITATION_KEY`.
-`clear:KEY` xóa nhãn gán nhầm và lưu ngay; entry đó cần được duyệt lại.
-`all` hiện toàn bộ entry; `skip` bỏ qua reference; `quit` lưu và thoát.
-Một reference có thể khớp nhiều entry. Đổi một entry sang reference khác cần nhập
-`REASSIGN` sau cảnh báo. Mỗi lần chọn lưu CSV nguyên tử; chạy lại cùng lệnh để
-xem và sửa nhãn đã lưu. Công cụ duyệt lại các reference để tránh bỏ sót; không tự
-coi một bài đã hoàn tất. Không còn thao tác `FINALIZE`: sau khi duyệt reference,
-công cụ lưu các cặp đã chọn; các entry còn lại giữ trạng thái chưa gán.
-Không cần duyệt hoặc tạo nhãn cho mọi entry để bài có đủ số cặp hợp lệ.
-Sau mỗi bài kiểm tra >=20 cặp, tổng mỗi owner >=100. Nếu thiếu, thực hiện quy trình
-thay dự phòng cùng owner/tier trong hướng dẫn nhóm, dùng output mới sau khi thay
-selection (output cũ có bài ngoài selection sẽ bị từ chối).
+Browse references with 5–10 suggestions (`--top`), title/author/year metadata, and existing labels.
+Enter a suggestion number, comma-separated numbers, or `key:CITATION_KEY`.
+`clear:KEY` removes and immediately saves an incorrect label; review that entry again.
+`all` displays all entries, `skip` skips a reference, and `quit` saves and exits.
+A reference may match multiple entries. Assigning an entry to a different reference requires `REASSIGN` after a warning.
+Every choice writes CSV atomically. Rerun the same command to inspect and edit saved labels.
+The tool revisits references to avoid omissions and does not mark a paper complete automatically.
+FINALIZE is no longer used: selected pairs are saved and other entries remain unlabelled.
+Not every entry needs a label for a paper to satisfy its valid-pair quota.
 
-#### Gán tự động và quy mô
+After each paper, verify at least 20 pairs and at least 100 per owner overall. If insufficient,
+follow the same-owner/same-tier reserve replacement procedure in the team guide. Use a fresh output after changing selection;
+older outputs containing papers outside the new selection are rejected.
 
-Mặc định chỉ xử lý kind=auto, partition=train/valid/test (500 bài/người).
-Không gán bài manual/reserve/dropped. `--all-papers` là chế độ chẩn đoán trên toàn
-bộ bài trong index trừ mọi bài manual/reserve/dropped; không dùng output này làm
-nhãn nộp thay cho danh sách auto đã chốt.
+### Automatic Labelling and Scale
 
-Ưu tiên một arXiv ID duy nhất trùng reference cùng bài (bỏ hậu tố phiên bản).
-ID mâu thuẫn/đa ID bị từ chối. Fallback dùng title + surname tác giả + năm ±1,
-ngưỡng mặc định .94 và khoảng cách với ứng viên thứ hai >=.04. Thiếu tín hiệu
-hoặc mơ hồ sẽ không xuất nhãn; audit ghi groundtruth rỗng với lý do abstention.
-`--threshold` và `--margin` chỉ hiệu chỉnh trên train/valid, không dùng test.
-CSV audit lưu score/reason để phân biệt abstention. Output chính đúng 4 cột đề xuất:
+The default processes only `kind=auto`, `partition=train/valid/test` (500 papers per member).
+Manual, reserve, and dropped papers are excluded. `--all-papers` is a diagnostic mode over indexed papers excluding every
+manual/reserve/dropped paper; it does not replace the finalized automatic selection for submission.
+
+Prefer a unique arXiv-ID match to a reference in the same paper, ignoring version suffixes.
+Conflicting or multiple IDs cause abstention. The fallback uses title, author surname, and year ±1,
+with default threshold 0.94 and runner-up margin at least 0.04. Missing or ambiguous evidence produces no label;
+the audit records empty ground truth and an abstention reason. Tune `--threshold` and `--margin` on train/validation only.
+The main output has the four proposed columns:
 `arxiv_id,citation_key,groundtruth_arxiv_id,label_source`.
-Không suy diễn nhãn từ các bài khác và không dùng nhãn tự động làm nhãn thủ công.
+Do not infer labels from other papers or treat automatic labels as manual annotations.
 
-Input được index một lần trên đĩa; chỉ giữ entry/reference của một bài trong RAM,
-output ghi streaming. Chi phí matcher O(sum(m*n)), không tạo ma trận toàn corpus;
-chuẩn hóa reference trước vòng lặp entry. Không tải mô hình hoặc gọi mạng.
-Chạy lại auto tái sử dụng index nhưng tính lại nhãn; chỉ thay CSV chính sau khi
-hoàn tất tính toán. Nếu bài nào không tìm được cặp, vẫn lưu kết quả và audit để
-rá soát nhưng thoát mã khác 0, báo chưa hoàn tất. Không thay bài hoặc nới ngưỡng
-ngầm. Chỉ tính bài đã có ít nhất một cặp hợp lệ là bài auto có nhãn; đây là điều
-kiện tối thiểu để đếm bài, không phải ngưỡng chất lượng do TA quy định.
-Không có resume theo bài cho auto; manual lưu sau từng lựa chọn.
+Inputs are indexed on disk once; only one paper's entries/references are held in RAM and outputs are streamed.
+Matcher cost is `O(sum(m*n))`; there is no corpus-wide matrix, and references are normalized before the entry loop.
+No model is downloaded and no network requests are made.
+Rerunning automatic labelling reuses the index but recomputes labels, replacing the main CSV only after computation finishes.
+If any paper has no accepted pair, results and audits are preserved for review, but the process exits nonzero to report incomplete work.
+It does not silently replace papers or relax thresholds. At least one valid pair is required to count an automatically labelled paper;
+this is a minimum counting condition, not a TA-defined quality threshold.
+Automatic labelling has no per-paper resume; manual choices are saved individually.
 
-Đã có test ID/version, ID conflict, abstention/tie, metadata và index 20.000 bài giả.
-Đây không phải benchmark 20.000 bài thật. Cần đo tốc độ, RAM và precision trên nhãn
-thủ công thực tế; chưa có dữ liệu Drive để xác nhận. Không coi score là xác suất.
-Báo cáo độ chính xác matcher chỉ trên cặp có nhãn thủ công đã duyệt, kèm coverage;
-không dùng output auto để chứng minh độ chính xác của chính matcher.
+Tests cover IDs/version suffixes, ID conflicts, abstention/ties, metadata matching, and indexing 20,000 synthetic papers.
+This is not a real 20,000-paper benchmark. Runtime, RAM, and precision still require measurement against real manual labels;
+Drive data was unavailable for confirmation in the original handover. Scores are not probabilities.
+Report matcher accuracy only on reviewed manual pairs with coverage; automatic output cannot establish the matcher's own accuracy.
 
+### Handover Validation and Matcher Accuracy
 
-#### Kiểm tra bàn giao và đo độ chính xác matcher
+`modules/check_labels.py` implements Khoi's matcher evaluation. It reruns the matcher with fixed parameters on manual papers
+and compares predictions with human decisions. It neither overwrites manual labels nor generates manual labels from the matcher.
+Prefer independent annotation before viewing matcher results to reduce suggestion bias.
 
-`modules/check_labels.py` hoàn thành phần đo độ chính xác matcher của Khôi. Công cụ
-chạy lại matcher với tham số cố định trên bài manual rồi so với quyết định của
-người gán nhãn. Không ghi đè nhãn thủ công và không sinh nhãn manual từ matcher.
-Ưu tiên duyệt độc lập trước khi xem kết quả matcher để giảm thiên lệch gợi ý.
-
-Sau khi gán đủ 5 bài (mỗi bài >=20 cặp, tổng >=100), chạy:
+After completing five papers with at least 20 pairs each and at least 100 total, run:
 
 ```bash
 python modules/check_labels.py --selection modules/tools/m3_selection/selection.csv --owner 24127192 --bibtex DATA/exports/tables/bibtex --references DATA/m1_tables/references.parquet --cache work_m3/index.sqlite --manual work_m3/labels_manual.csv --output work_m3/labels.csv
 ```
 
-Thêm `--auto work_m3/labels_auto.csv` để kiểm tra 500 bài auto và gộp thành
-`work_m3/labels.csv`. Bỏ `--owner` nếu cung cấp nhãn của toàn nhóm. Công cụ kiểm
-tra số bài theo owner, key trùng/không tồn tại, source sai, reference ngoài cùng
-bài, bài ngoài selection và ngưỡng cặp thủ công. Không yêu cầu nhãn mọi entry.
-Mỗi bài auto trong selection phải có cặp khớp; báo cáo tách số bài được chọn với
-số bài thực sự có nhãn. Labels manual/auto có groundtruth rỗng đều bị từ chối.
+Add `--auto work_m3/labels_auto.csv` to validate 500 automatic papers and merge into `work_m3/labels.csv`.
+Omit `--owner` when supplying the entire group's labels. Validation checks per-owner paper counts,
+duplicate/nonexistent keys, incorrect sources, references outside the paper, papers outside selection, and manual-pair quotas.
+It does not require labels for every entry. Every selected automatic paper needs a matched pair;
+reports distinguish selected papers from papers actually labelled. Empty ground truth is rejected in manual and automatic matching labels.
 
-Chỉ xuất file gộp khi manual và auto đều hợp lệ. Nếu không hợp lệ, thoát mã 1,
-đọc danh sách lỗi trong report; file gộp cũ (nếu có) không được cập nhật. Không dùng
-file cũ khi report mới báo FAIL. Chế độ chỉ có `--manual` không xuất file gộp.
+A merged file is written only when both manual and automatic inputs are valid. On failure, exit code is 1;
+read the report's errors. An older merged file is preserved and must not be used if the latest report says FAIL.
+Manual-only mode does not write a merged file.
 
-Các file báo cáo theo tiền tố `--output`:
+Reports use the `--output` prefix:
 
-| Hậu tố | Ý nghĩa |
+| Suffix | Meaning |
 |---|---|
-| `.report.json` | PASS/FAIL, lỗi, số cặp từng bài/owner, metrics, tham số, SHA-256 selection/nhãn/code matcher và fingerprint cache nguồn. |
-| `.metrics.csv` | Bảng metrics toàn bộ, từng owner, từng partition và owner–partition. |
-| `.matcher.csv` | Chi tiết truth/predicted/score/reason từng entry manual. |
+| `.report.json` | PASS/FAIL, errors, per-paper/owner counts, metrics, parameters, selection/label/matcher-code SHA-256 values, and source-cache fingerprint |
+| `.metrics.csv` | Overall, per-owner, per-partition, and owner/partition metrics |
+| `.matcher.csv` | Per-manual-entry truth, prediction, score, and reason |
 
-Metrics chỉ được tính trên các cặp manual hợp lệ, sau khi kiểm tra đủ quota:
+Metrics are computed on valid manual pairs after quota checks:
 
-- **Precision trên tập có nhãn** = số dự đoán đúng / số dự đoán được nhận trên
-  các entry đã có cặp manual.
-- **Recall** = số dự đoán đúng / số cặp manual.
-- **Coverage trên tập có nhãn** = số dự đoán được nhận / số cặp manual.
-- **Accuracy trên tập có nhãn** = số dự đoán đúng / số cặp manual; bằng recall
-  trong thiết kế chỉ có nhãn matching này. Không có true negative.
+- **Precision on labelled entries** = correct predictions / accepted predictions on manually matched entries.
+- **Recall** = correct predictions / manual pairs.
+- **Coverage on labelled entries** = accepted predictions / manual pairs.
+- **Accuracy on labelled entries** = correct predictions / manual pairs; it equals recall in this matching-only design, with no true negatives.
 
-Entry không có nhãn manual bị loại khỏi phép đo, không suy diễn là nhãn âm.
-Precision/coverage này chỉ có ý nghĩa trên tập cặp đã biết; không chứng minh
-precision toàn bộ output auto ở các entry chưa được người dùng kiểm tra.
-Abstention hoặc chọn sai reference trên một cặp manual đều làm giảm recall.
-Mẫu số bằng 0 cho JSON `null` và ô CSV rỗng. Các file `.matcher.csv` chỉ phục vụ
-chẩn đoán matcher, không nhập vào labels_auto hay dữ liệu train của bài manual.
-Không phải MRR@5 và không thay phần đánh giá mô hình của Tạo. Dùng train/valid
-để hiệu chỉnh; giữ cố định tham số trước khi báo cáo test.
+Unlabelled entries are excluded, not treated as negatives. These precision/coverage values apply only to the known-pair set;
+they do not establish precision across unreviewed automatic output. Abstention and incorrect-reference predictions both reduce recall.
+Zero denominators yield JSON `null` and empty CSV cells. `.matcher.csv` files are diagnostic only;
+do not feed them into automatic labels or training data for manual papers.
+This is not MRR@5 and does not replace Tao's model evaluation. Tune on train/validation and freeze parameters before reporting test results.
 
-Có thể thêm `--meta modules/tools/m3_selection/selection_meta.json --candidates DATA/candidates.csv`
-để kiểm tra SHA-256 candidates với meta mà không chạy split. Hash này xác nhận
-đầu vào candidates; không chứng minh selection được sinh đúng thuật toán hoặc
-thay thế kiểm tra nguồn gốc bản v3. Fingerprint cache dựa trên file stat, không
-phải checksum nội dung Parquet.
+Optionally add `--meta modules/tools/m3_selection/selection_meta.json --candidates DATA/candidates.csv`
+to verify the candidates SHA-256 against metadata without splitting again. This verifies candidate input identity;
+it does not prove the selection algorithm or replace v3 provenance checks. The cache fingerprint uses file statistics,
+not checksums of Parquet contents.
 
-Kiểm thử hiện tại:
+Focused tests:
 
 ```bash
 python -m unittest discover -s tests -p 'test_m3*.py' -v
 ```
 
-Đã kiểm thử luồng auto → kiểm tra → gộp trên dữ liệu giả 5 manual/500 auto,
-precision/recall khi dự đoán sai hoặc abstain, từ chối nhãn trùng và reference
-ngoài bài, cùng kiểm tra index 20.000 bài giả. Còn cần nhãn người thật và dữ liệu
-M1/M2 thật trong phạm vi thư mục repo được cho phép để hoàn tất kết quả thực tế.
+The auto → validation → merge flow has been tested with five synthetic manual papers and 500 automatic papers,
+including wrong/abstained predictions, duplicate-label rejection, out-of-paper references, and a 20,000-paper synthetic index.
+Real human labels and M1/M2 data in permitted project locations are still required for actual results.
 
+### Migrating Older Outputs
 
-#### Chuyển từ output phiên bản cũ
+Back up older labels under `work_m3/`, then create a new labels file retaining rows with nonempty `groundtruth_arxiv_id`.
+Do not discard assigned pairs. Use the new file for resume or validation; legacy empty labels cause an explicit error.
+Rerun automatic labelling with a new output name to keep audits and per-paper statistics synchronized.
+Do not upload labels, caches, or audits to GitHub.
 
-Sao lưu nhãn cũ trong `work_m3/`, rồi tạo bản labels mới bằng cách giữ các dòng
-có `groundtruth_arxiv_id` khác rỗng. Không xóa các cặp đã gán. Dùng bản mới để
-resume hoặc kiểm tra; module báo lỗi rõ ràng nếu gặp dòng nhãn rỗng kiểu cũ.
-Chạy lại auto với tên output mới để có audit và thống kê từng bài đồng bộ.
-Không đưa các file nhãn, cache hay audit lên GitHub.
-
-Khi tạo predictions ở bước sau: dùng các cặp manual đã gán; giữ trạng thái entry
-chưa có nhãn tách khỏi groundtruth. MRR@5 chỉ tính trên cặp có nhãn matching.
-Ứng viên thuộc references cùng bài; nếu ít hơn 5 thì điền null các cand_* thiếu.
-Thực nghiệm che ID/URL/DOI là kết quả phụ, không thay kết quả chính theo đề.
-
+When generating predictions, use assigned manual pairs and keep unlabelled entries separate from ground truth.
+Compute MRR@5 only on matching labels. Candidates must come from the same paper; pad missing `cand_*` values with null
+when fewer than five references exist. ID/URL/DOI masking is supplementary and does not replace the main required experiment.
 
 ---
 
-## Nội dung hợp nhất: src/labeling/MANUAL_LABELLING.md
+## Consolidated Manual Labelling Instructions
 
-### M3 – MANUAL LABELING
+### 1. Goal
 
-#### 1. Mục tiêu
+- Label **five publications** from `selection.csv`.
+- Label at least **20 citations per publication** and **100 labels in total**.
+- `ref_arxiv_id` is the **ground truth you decide**.
+- `best_suggestion` is **only a suggestion** and must not be copied automatically.
 
-- Label **5 publications** trong `selection.csv`.
-- Mỗi publication ≥ **20 citations**.
-- Tổng ≥ **100 labels**.
-- `ref_arxiv_id` = **ground truth do mình quyết định**.
-- `best_suggestion` = **chỉ là gợi ý**, không được copy tự động.
+### 2. Choosing a Reference
 
-#### 2. Cách chọn reference
+For each citation, inspect its **title**, **authors** (especially the first author), **year**, and available
+**arXiv ID / DOI / venue**, then compare with `<paper>_references.csv`.
 
-Với mỗi citation, kiểm tra:
+The original manual guide applies these rules:
 
-1. **Title**
-2. **Authors** – ưu tiên tác giả đầu tiên
-3. **Year**
-4. **arXiv ID / DOI / Venue** nếu có
+1. **Title:** establish that both records describe the same publication.
+2. **Authors:** use them to confirm identity, especially the first author.
+3. **arXiv ID / DOI / venue:** use these identifiers or metadata when available.
+4. **Year:** `reference year ≤ publication year` is temporally acceptable; a reference dated after the paper is rejected under this guide.
+   An equal or earlier year is supporting evidence only; still verify title, authors, and identifiers.
 
-Sau đó đối chiếu với `<paper>_references.csv`.
+Do not select a reference solely because it shares a topic, author, or year, or because `best_suggestion` recommends it.
 
-##### Chọn:
+> Select a reference only after establishing that it is the **same publication** and that it **does not postdate the paper being examined**.
 
-#### Quy tắc xác định reference đúng
+If you have reviewed every reference and none matches, select `none`. Matching topics or authors alone are insufficient.
 
-1. **Title**: phải xác định là cùng một publication.
-2. **Authors**: dùng để xác nhận, đặc biệt tác giả đầu tiên.
-3. **arXiv ID / DOI / Venue**: dùng để xác nhận nếu có.
-4. **Year**:
-   - `reference year ≤ publication year` → hợp lệ về mặt thời gian.
-   - `reference year > publication year` → **không thể là reference đúng**, loại ngay.
-   - Year giống hoặc nhỏ hơn chỉ là điều kiện hỗ trợ; vẫn phải kiểm tra title/authors/ID để xác định đúng publication.
-
-##### Không được chọn  vì đáp ứng chỉ 1 yêu cầu
-- Chỉ cùng chủ đề;
-- hoặc chỉ cùng tác giả;
-- hoặc chỉ cùng year;
-- hoặc `best_suggestion` đề xuất.
-
-##### Kết luận
-
-> Chỉ chọn reference khi xác định đó là **cùng một publication** và **reference không xuất hiện sau publication đang xét**.
-
-Nếu đã kiểm tra toàn bộ references mà không có publication phù hợp → chọn `none`.
-
-**Không chọn chỉ vì cùng chủ đề hoặc cùng tác giả.**
-
-#### 3. `best_suggestion`
+### 3. `best_suggestion`
 
 ```text
-best_suggestion = gợi ý
+best_suggestion = suggestion only
 ref_arxiv_id    = ground truth
 ```
 
-Luôn kiểm tra lại suggestion trước khi chọn.
+Always verify a suggestion before accepting it.
 
-#### 4. Lưu ý arXiv ID
+### 4. arXiv IDs
 
-Đặt cột ID trong Google Sheets thành **Plain text**.
-
-ArXiv có cả ID mới và ID cũ:
+Set ID columns to **Plain text** in Google Sheets. Both modern and legacy arXiv IDs are valid:
 
 ```text
 1706.03762
@@ -1349,15 +1305,12 @@ cond-mat/0609392
 hep-th/9901001
 ```
 
-**ID kiểu cũ vẫn là arXiv ID hợp lệ → giữ nguyên, không đổi.**
+**Preserve legacy IDs exactly; do not convert them.**
 
-#### 5. Sau khi label
+### 5. After Labelling
 
-Download:
-
-**File → Download → Comma-separated values (.csv)**
-
-Chỉ đưa 5 file publication vào:
+Download via **File → Download → Comma-separated values (.csv)**.
+Include only the five publication CSV files:
 
 ```text
 2602.11395.csv
@@ -1367,18 +1320,18 @@ Chỉ đưa 5 file publication vào:
 2602.11244.csv
 ```
 
-Không đưa:
+Do not include reference-sheet files:
 
 ```text
 *_references.csv
 ```
 
-#### 6. Nguyên tắc quan trọng nhất
+### 6. Main Principle
 
 ```text
-best_suggestion → chỉ để tham khảo
+best_suggestion → for reference only
 ref_arxiv_id    → ground truth
-none            → không tìm thấy reference đúng
+none            → no correct reference found
 ```
 
-**Không bao giờ copy `best_suggestion` sang `ref_arxiv_id` nếu chưa kiểm tra.**
+**Never copy `best_suggestion` into `ref_arxiv_id` without verification.**
