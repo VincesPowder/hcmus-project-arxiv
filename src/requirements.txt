@@ -1,0 +1,19 @@
+# Python 3.10+; install all milestones, notebooks and validation tools together.
+arxiv>=4.0,<5
+requests>=2.31,<3
+urllib3>=2,<3
+numpy>=1.26,<3
+pandas>=2.2,<3
+pyarrow>=14,<24
+psutil>=5.9,<8
+matplotlib>=3.8,<4
+scikit-learn>=1.4,<2
+lightgbm>=4.3,<5
+jupyterlab>=4,<5
+ipykernel>=6,<8
+nbformat>=5.10,<6
+nbclient>=0.10,<1
+
+# Optional ensemble members used by train.py / predict.py when installed
+xgboost>=2.0,<3
+catboost>=1.2,<2

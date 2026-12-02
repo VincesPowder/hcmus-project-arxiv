@@ -1,0 +1,23 @@
+corpus/
+work/
+__pycache__/
+.venv/
+logs/
+test_corpus/
+test_work/
+parsed/
+*.parquet
+book/_build/
+book/_generated/
+
+# M3 local labels, disk index and diagnostics (never commit data)
+work_m3/
+*.sqlite
+*.sqlite-journal
+
+.ipynb_checkpoints/
+labels/
+metrics/
+*.egg-info/
+work_m2/
+report_data.zip
