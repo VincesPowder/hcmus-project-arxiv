@@ -1,0 +1,18 @@
+title: "IntroDS · Nhóm 2 — Thu thập và phân tích dữ liệu arXiv"
+author: "Dương Huỳnh Minh Khôi, Đỗ Thành Vinh, Tạ Mai Như Ngọc, Trương Quang Tạo"
+
+execute:
+  execute_notebooks: "off"
+
+repository:
+  url: https://github.com/VincesPowder/hcmus-project-arxiv
+  branch: Khoi
+  path_to_book: book
+
+html:
+  use_repository_button: true
+  use_issues_button: true
+
+sphinx:
+  config:
+    language: vi

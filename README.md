@@ -1,14 +1,14 @@
 # HCMUS — arXiv: Data Collection, LaTeX Parsing, and Reference Matching
 
 Introduction to Data Science course project, **Group 2**, covering three consecutive milestones.
-This README is the repository's single documentation file; the notebooks contain explanations and executable workflows.
+This README covers setup and execution. The [Jupyter Book](book/intro.md) records the M1 and M2 results and the M3 test evaluation.
 Requires **Python 3.10+** and runs on CPU on macOS, Linux, Windows, or Google Colab.
 
 | Milestone | Notebook | Input → Output |
 |---|---|---|
 | M1 — Crawling | [milestone1.ipynb](notebook/milestone1.ipynb) | arXiv IDs → all LaTeX/BibTeX versions, papers/references Parquet, logs, and metrics |
 | M2 — Hierarchical parsing | [milestone2.ipynb](notebook/milestone2.ipynb) | M1 corpus → tree JSON, elements/hierarchy/bibtex Parquet, audits, and figures |
-| M3 — Reference matching | [milestone3.ipynb](notebook/milestone3.ipynb) | M1 references + M2 bibtex → labels, features, baselines/LambdaRank, MRR@5, and error analysis |
+| M3 — Reference matching | [milestone3.ipynb](notebook/milestone3.ipynb), [Colab prediction](notebook/m3_predictions_colab.ipynb) | M1 references + M2 bibtex → labels, features, baselines/LambdaRank, MRR@5, and error analysis |
 
 ## Repository Structure and Conventions
 
@@ -27,10 +27,12 @@ hcmus-project-arxiv/
 │   ├── m3/                   # labelling, quality, and memory-bounded workflows
 │   ├── pairs.py, features.py, train.py, predict.py, evaluate.py
 │   └── group_ids.txt         # four assigned ID ranges
+├── book/                     # M1 and M2 Jupyter Book
 ├── notebook/
 │   ├── milestone1.ipynb
 │   ├── milestone2.ipynb
-│   └── milestone3.ipynb
+│   ├── milestone3.ipynb
+│   └── m3_predictions_colab.ipynb
 └── tests/                    # unittest; fixtures created in temporary directories
 ```
 
@@ -56,7 +58,7 @@ On Windows, use `python` instead of `python3` and activate the environment with 
 Select the **arXiv project** kernel in Jupyter and run cells in order. Each notebook locates the repository
 from its root directory or `notebook/`; no manual `sys.path` changes or module copying are needed.
 LightGBM requires OpenMP: if macOS reports a missing `libomp.dylib`, run `brew install libomp` and restart the kernel.
-`requirements.txt` includes M1–M3, Jupyter, and notebook validation tools; there are no other requirements files.
+`requirements.txt` includes M1–M3, Jupyter, and notebook validation tools. `book/requirements.txt` is for building the report.
 
 For Colab, select CPU and clone the **`Khoi` branch containing the restructured code** into
 `/content/hcmus-project-arxiv`. Run `%cd /content/hcmus-project-arxiv` and
@@ -196,8 +198,7 @@ All original Python functions and classes were retained after relocation.
 The following sections consolidate the original M1/M2 README, M3 team guide, labelling guide, and manual labelling instructions.
 Their statistics, assignments, Drive paths, and dates are **historical records from the original version**, not new measurements
 from the restructuring. Use the instructions above when older environment instructions differ.
-This checkout contains neither `book/` nor `reports/`, so the referenced Jupyter Book and external report files cannot be
-built or checked here. All report content available in this repository is retained below.
+The [current Jupyter Book](book/intro.md) is available in this checkout.
 
 ---
 
@@ -227,12 +228,18 @@ The group is assigned **20,000 publications**: four non-overlapping ranges of 5,
 | 24127465 | Tạ Mai Như Ngọc | `2602.09870`–`2602.14869` |
 | 24127534 | Trương Quang Tạo | `2512.18231`–`2512.23230` |
 
-#### Jupyter Book Reports in the Original Version
+#### Jupyter Book Reports
 
-The original documentation describes M1/M2 Jupyter Book reports and `report_metrics.py`, which are absent from this checkout.
-`M2_PARSED_DIRS` and `M2_METRICS_FILES` were used to read existing outputs and metrics rather than parse the corpus.
-The team recorded a [public report site](https://denver1106.github.io/hcmus-project-arxiv/).
-Do not run a Jupyter Book build in this repository.
+Read [Milestone 1](book/milestone1.md) and [Milestone 2](book/milestone2.md). Build the report from the repository root.
+
+```bash
+python -m pip install -r book/requirements.txt
+jupyter-book build book
+```
+
+Open `book/_build/html/index.html` after the build. The [Colab prediction notebook](notebook/m3_predictions_colab.ipynb)
+uses the ensemble-capable code on `main` in a separate runtime checkout.
+
 
 ---
 
