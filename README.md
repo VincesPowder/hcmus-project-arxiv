@@ -10,7 +10,7 @@ Requires **Python 3.10+**, runs on CPU on macOS, Linux, Windows, or Google Colab
 | M2 Hierarchical parsing | [milestone2.ipynb](src/notebooks/milestone2.ipynb) | M1 corpus → tree JSON, `elements` / `hierarchy` / `bibtex` Parquet, audits, figures |
 | M3 Reference matching | [milestone3.ipynb](src/notebooks/milestone3.ipynb), [M3_predict_lgbm_binary.ipynb](src/notebooks/M3_predict_lgbm_binary.ipynb) | M1 references + M2 bibtex → labels, features, LightGBM binary model, MRR@5, `predictions` |
 
-Links: [code](https://github.com/VincesPowder/hcmus-project-arxiv) · [M1/M2 report (Jupyter Book)](https://denver1106.github.io/hcmus-project-arxiv/) · Hugging Face datasets `<<TODO: one link per member>>` · Poster `<<TODO: file/link>>`.
+Links: [code](https://github.com/VincesPowder/hcmus-project-arxiv) · [M1/M2 report (Jupyter Book)](https://denver1106.github.io/hcmus-project-arxiv/)
 
 ## Contents
 
